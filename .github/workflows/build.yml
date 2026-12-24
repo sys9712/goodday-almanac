@@ -68,7 +68,7 @@ jobs:
           retention-days: 14
 
   web:
-    name: Build Web
+    name: Build Web (PWA + Single-File Launcher)
     needs: verify
     if: ${{ inputs.build_web }}
     runs-on: ubuntu-latest
@@ -79,12 +79,29 @@ jobs:
           channel: stable
           flutter-version: "3.50.0"
           cache: true
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
       - run: flutter pub get
       - run: flutter build web --release
       - uses: actions/upload-artifact@v4
         with:
           name: goodday-web
           path: build/web
+          retention-days: 14
+      - name: Build single-file web executables
+        run: |
+          rm -rf tools/web_launcher/web
+          cp -r build/web tools/web_launcher/web
+          cd tools/web_launcher
+          mkdir -p out
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o out/goodday-web-windows-x64.exe .
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o out/goodday-web-linux-x64 .
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o out/goodday-web-macos-arm64 .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goodday-web-single
+          path: tools/web_launcher/out/*
           retention-days: 14
 
   linux:

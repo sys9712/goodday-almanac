@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Temporary embedded web build output for single-file launcher
+tools/web_launcher/web/
+tools/web_launcher/out/
