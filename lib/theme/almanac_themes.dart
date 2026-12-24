@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-/// 好日（GoodDay Almanac）四套主題識別碼
+/// 好日（GoodDay Almanac）六套主題識別碼（直接任選，無雙預設模式）
 enum AlmanacThemeId {
   paper,
   dark,
   glass,
   highContrast,
+  celadon,
+  warmGold,
 }
 
 /// 全域去 Material 化設計變數（Design Tokens）
@@ -124,12 +126,52 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     enableBlurSurface: false,
   );
 
+  static const celadon = AlmanacTheme(
+    id: AlmanacThemeId.celadon,
+    displayName: '青瓷水墨',
+    background: Color(0xFFEDF2F0),
+    surface: Color(0xFFF7FAF9),
+    border: Color(0xFFCBD8D3),
+    textPrimary: Color(0xFF1D2B27),
+    textSecondary: Color(0xFF4F6560),
+    accent: Color(0xFF2C6B5E),
+    yiColor: Color(0xFF235D4F),
+    yiBg: Color(0xFFE0EFEA),
+    jiColor: Color(0xFFA94A4A),
+    jiBg: Color(0xFFF8E8E8),
+    borderWidth: 0.8,
+    cardRadius: 12.0,
+    enablePaperTexture: false,
+    enableBlurSurface: false,
+  );
+
+  static const warmGold = AlmanacTheme(
+    id: AlmanacThemeId.warmGold,
+    displayName: '赤金暖韻',
+    background: Color(0xFFFAF2E6),
+    surface: Color(0xFFFFFAF2),
+    border: Color(0xFFE5D2B5),
+    textPrimary: Color(0xFF2D2118),
+    textSecondary: Color(0xFF6B5644),
+    accent: Color(0xFFB56E22),
+    yiColor: Color(0xFF2F634F),
+    yiBg: Color(0xFFE8F1EC),
+    jiColor: Color(0xFFB23B32),
+    jiBg: Color(0xFFFAEAE7),
+    borderWidth: 0.8,
+    cardRadius: 12.0,
+    enablePaperTexture: true,
+    enableBlurSurface: false,
+  );
+
   static AlmanacTheme byId(AlmanacThemeId id) {
     return switch (id) {
       AlmanacThemeId.paper => paper,
       AlmanacThemeId.dark => dark,
       AlmanacThemeId.glass => glass,
       AlmanacThemeId.highContrast => highContrast,
+      AlmanacThemeId.celadon => celadon,
+      AlmanacThemeId.warmGold => warmGold,
     };
   }
 
@@ -160,6 +202,24 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
         foregroundColor: textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: surface,
+        indicatorColor: accent.withValues(alpha: 0.14),
+        elevation: 0,
+        height: 64,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? accent : textSecondary,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(color: selected ? accent : textSecondary);
+        }),
       ),
       extensions: <ThemeExtension<dynamic>>[this],
     );

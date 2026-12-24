@@ -1,3 +1,5 @@
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 import 'data/settings_store.dart';
@@ -5,6 +7,7 @@ import 'data/yi_ji_dict.dart';
 import 'models/user_settings.dart';
 import 'theme/almanac_themes.dart';
 import 'ui/home_page.dart';
+import 'ui/splash_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +32,7 @@ class GoodDayApp extends StatefulWidget {
 
 class _GoodDayAppState extends State<GoodDayApp> {
   late UserSettings _settings = widget.initialSettings;
+  late bool _showSplash = widget.initialSettings.splashSeconds > 0;
 
   void _updateSettings(UserSettings next) {
     setState(() => _settings = next);
@@ -41,6 +45,15 @@ class _GoodDayAppState extends State<GoodDayApp> {
     return MaterialApp(
       title: '看好日 GoodDay Almanac',
       debugShowCheckedModeBanner: false,
+      locale: const Locale('zh', 'TW'),
+      supportedLocales: const [
+        Locale('zh', 'TW'),
+        Locale('zh', 'CN'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
       theme: activeTheme.toThemeData(),
       builder: (context, child) {
         final mq = MediaQuery.of(context);
@@ -51,11 +64,16 @@ class _GoodDayAppState extends State<GoodDayApp> {
           child: child ?? const SizedBox.shrink(),
         );
       },
-      home: HomePage(
-        settings: _settings,
-        yiJiDict: widget.yiJiDict,
-        onSettingsChanged: _updateSettings,
-      ),
+      home: _showSplash
+          ? SplashPage(
+              durationSeconds: _settings.splashSeconds,
+              onFinished: () => setState(() => _showSplash = false),
+            )
+          : HomePage(
+              settings: _settings,
+              yiJiDict: widget.yiJiDict,
+              onSettingsChanged: _updateSettings,
+            ),
     );
   }
 }

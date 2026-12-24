@@ -1,7 +1,7 @@
 import 'dart:ui';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/almanac_engine.dart';
 import '../data/yi_ji_dict.dart';
@@ -26,8 +26,12 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  static const _weekHeaders = ['日', '一', '二', '三', '四', '五', '六'];
+
   late DateTime _selectedDate;
+  late DateTime _displayMonth;
   late DayAlmanac _almanac;
+  late final ScrollController _scrollController;
   bool _showDetails = false;
 
   @override
@@ -35,15 +39,26 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     final now = DateTime.now();
     _selectedDate = DateTime(now.year, now.month, now.day);
+    _displayMonth = DateTime(now.year, now.month, 1);
     _almanac = AlmanacEngine.getDay(_selectedDate);
+    _scrollController = ScrollController();
   }
 
-  void _selectDate(DateTime date) {
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _selectDate(DateTime date, {bool syncMonth = true}) {
     try {
       final next = AlmanacEngine.getDay(date);
       HapticFeedback.lightImpact();
       setState(() {
         _selectedDate = next.solarDate;
+        if (syncMonth) {
+          _displayMonth = DateTime(next.solarDate.year, next.solarDate.month, 1);
+        }
         _almanac = next;
       });
     } on AlmanacRangeException catch (e) {
@@ -51,6 +66,27 @@ class _HomePageState extends State<HomePage> {
         SnackBar(content: Text(e.message)),
       );
     }
+  }
+
+  void _changeMonth(int delta) {
+    final nextMonth = DateTime(_displayMonth.year, _displayMonth.month + delta, 1);
+    if (nextMonth.year < AlmanacEngine.minYear ||
+        nextMonth.year > AlmanacEngine.maxYear) {
+      return;
+    }
+    HapticFeedback.lightImpact();
+    setState(() => _displayMonth = nextMonth);
+  }
+
+  Future<void> _openSolarPicker() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(AlmanacEngine.minYear, 1, 1),
+      lastDate: DateTime(AlmanacEngine.maxYear, 12, 31),
+      locale: const Locale('zh', 'TW'),
+    );
+    if (picked != null) _selectDate(picked);
   }
 
   void _openTermSheet(String term, bool isYi) {
@@ -133,85 +169,47 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Future<void> _openSolarPicker() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(AlmanacEngine.minYear, 1, 1),
-      lastDate: DateTime(AlmanacEngine.maxYear, 12, 31),
-    );
-    if (picked != null) _selectDate(picked);
-  }
-
   void _openSettingsSheet() {
     final t = context.almanacTheme;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: t.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(t.cardRadius)),
         side: BorderSide(color: t.border, width: t.borderWidth),
       ),
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '模式與外觀設定',
+                '外觀與偏好設定',
                 style: TextStyle(
                   color: t.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 14),
-              Text(
-                '雙預設模式',
-                style: TextStyle(color: t.textSecondary, fontSize: 13),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: [
-                  _ChoiceChipButton(
-                    label: '現代模式（年輕人／一般）',
-                    selected: !widget.settings.isElderMode,
-                    onTap: () {
-                      widget.onSettingsChanged(
-                        widget.settings.switchProfile(AlmanacProfileMode.modern),
-                      );
-                      Navigator.pop(ctx);
-                    },
-                  ),
-                  _ChoiceChipButton(
-                    label: '長輩模式（大字高對比）',
-                    selected: widget.settings.isElderMode,
-                    onTap: () {
-                      widget.onSettingsChanged(
-                        widget.settings.switchProfile(AlmanacProfileMode.elder),
-                      );
-                      Navigator.pop(ctx);
-                    },
-                  ),
-                ],
-              ),
               const SizedBox(height: 16),
               Text(
-                '主題（只換皮不換骨）',
+                '主題（六種任選）',
                 style: TextStyle(color: t.textSecondary, fontSize: 13),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: AlmanacThemeId.values.map((id) {
                   final theme = AlmanacTheme.byId(id);
+                  final selected = widget.settings.themeId == id;
                   return _ChoiceChipButton(
                     label: theme.displayName,
-                    selected: widget.settings.themeId == id,
+                    swatch: theme.accent,
+                    selected: selected,
                     onTap: () {
                       widget.onSettingsChanged(
                         widget.settings.copyWith(themeId: id),
@@ -221,7 +219,7 @@ class _HomePageState extends State<HomePage> {
                   );
                 }).toList(),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               Text(
                 '字體大小',
                 style: TextStyle(color: t.textSecondary, fontSize: 13),
@@ -242,6 +240,28 @@ class _HomePageState extends State<HomePage> {
                   );
                 }).toList(),
               ),
+              const SizedBox(height: 18),
+              Text(
+                '開機畫面停留秒數（設 0 直接進入主頁）',
+                style: TextStyle(color: t.textSecondary, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [0, 1, 2, 3, 5].map((sec) {
+                  return _ChoiceChipButton(
+                    label: sec == 0 ? '0 秒（關閉）' : '$sec 秒',
+                    selected: widget.settings.splashSeconds == sec,
+                    onTap: () {
+                      widget.onSettingsChanged(
+                        widget.settings.copyWith(splashSeconds: sec),
+                      );
+                      Navigator.pop(ctx);
+                    },
+                  );
+                }).toList(),
+              ),
             ],
           ),
         ),
@@ -249,7 +269,10 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _panel({required Widget child, EdgeInsetsGeometry padding = const EdgeInsets.all(18)}) {
+  Widget _panel({
+    required Widget child,
+    EdgeInsetsGeometry padding = const EdgeInsets.all(16),
+  }) {
     final t = context.almanacTheme;
     final box = Container(
       width: double.infinity,
@@ -271,15 +294,218 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget _buildCalendarCard() {
+    final t = context.almanacTheme;
+    final year = _displayMonth.year;
+    final month = _displayMonth.month;
+    final firstDay = DateTime(year, month, 1);
+    final leadingBlanks = firstDay.weekday % 7; // Sunday = 0
+    final daysInMonth = DateTime(year, month + 1, 0).day;
+    final totalCells = ((leadingBlanks + daysInMonth + 6) ~/ 7) * 7;
+    final rowCount = totalCells ~/ 7;
+    final now = DateTime.now();
+
+    return _panel(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              IconButton(
+                tooltip: '上個月',
+                onPressed: () => _changeMonth(-1),
+                icon: const Icon(Icons.chevron_left),
+              ),
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: _openSolarPicker,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(
+                      '$year 年 $month 月',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: t.textPrimary,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: '下個月',
+                onPressed: () => _changeMonth(1),
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: List.generate(7, (i) {
+              final isWeekend = i == 0 || i == 6;
+              return Expanded(
+                child: Center(
+                  child: Text(
+                    _weekHeaders[i],
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isWeekend ? t.accent : t.textSecondary,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 6),
+          for (var row = 0; row < rowCount; row++)
+            Row(
+              children: List.generate(7, (col) {
+                final cellIndex = row * 7 + col;
+                final dayNum = cellIndex - leadingBlanks + 1;
+                if (dayNum < 1 || dayNum > daysInMonth) {
+                  return const Expanded(child: SizedBox(height: 48));
+                }
+                final date = DateTime(year, month, dayNum);
+                final info = AlmanacEngine.getDay(date);
+                final isToday = date.year == now.year &&
+                    date.month == now.month &&
+                    date.day == now.day;
+                final isSelected = date.year == _selectedDate.year &&
+                    date.month == _selectedDate.month &&
+                    date.day == _selectedDate.day;
+                final isWeekend = col == 0 || col == 6;
+                final subLabel = info.solarTerm ??
+                    (info.lunarDay == 1
+                        ? info.lunarDateText.substring(
+                            0,
+                            info.lunarDateText.indexOf('月') + 1,
+                          )
+                        : info.lunarDateText.substring(
+                            info.lunarDateText.indexOf('月') + 1,
+                          ));
+                final hasAccentSub = info.solarTerm != null || info.lunarDay == 1;
+
+                return Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: isSelected,
+                    label: '${info.solarDateText} ${info.lunarDateText}',
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: () => _selectDate(date, syncMonth: false),
+                      child: Container(
+                        margin: const EdgeInsets.all(1.5),
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? t.accent
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                          border: isToday && !isSelected
+                              ? Border.all(color: t.accent, width: 1.2)
+                              : null,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '$dayNum',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: isToday || isSelected
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? Colors.white
+                                    : isWeekend
+                                        ? t.accent
+                                        : t.textPrimary,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              subLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: hasAccentSub
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                                color: isSelected
+                                    ? Colors.white.withValues(alpha: 0.92)
+                                    : hasAccentSub
+                                        ? t.accent
+                                        : t.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHourGrid(DayAlmanac d) {
+    final t = context.almanacTheme;
+    final rows = <Widget>[];
+    for (var i = 0; i < d.hours.length; i += 2) {
+      final left = d.hours[i];
+      final right = i + 1 < d.hours.length ? d.hours[i + 1] : null;
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: _HourCell(hour: left, theme: t)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: right != null
+                    ? _HourCell(hour: right, theme: t)
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return Column(children: rows);
+  }
+
+  void _onBottomNavTap(int index) {
+    if (index == 0) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
+    } else if (index == 1) {
+      _selectDate(DateTime.now());
+    } else if (index == 2) {
+      _openSettingsSheet();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.almanacTheme;
-    final isElder = widget.settings.isElderMode;
     final d = _almanac;
-    final today = DateTime.now();
-    final isToday = _selectedDate.year == today.year &&
-        _selectedDate.month == today.month &&
-        _selectedDate.day == today.day;
 
     return Scaffold(
       appBar: AppBar(
@@ -300,86 +526,32 @@ class _HomePageState extends State<HomePage> {
               '看好日',
               style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.0),
             ),
-            if (!isElder) ...[
-              const SizedBox(width: 8),
-              Text(
-                'GoodDay',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: t.textSecondary,
-                  fontWeight: FontWeight.w500,
-                ),
+            const SizedBox(width: 8),
+            Text(
+              'GoodDay',
+              style: TextStyle(
+                fontSize: 13,
+                color: t.textSecondary,
+                fontWeight: FontWeight.w500,
               ),
-            ],
+            ),
           ],
         ),
-        actions: [
-          if (!isToday)
-            TextButton(
-              onPressed: () => _selectDate(today),
-              child: Text('今', style: TextStyle(color: t.accent, fontWeight: FontWeight.w700)),
-            ),
-          Semantics(
-            label: '切換國曆日期',
-            button: true,
-            child: IconButton(
-              tooltip: '切換日期',
-              onPressed: _openSolarPicker,
-              icon: const Icon(Icons.calendar_today_outlined, size: 20),
-            ),
-          ),
-          Semantics(
-            label: '切換模式與主題設定',
-            button: true,
-            child: IconButton(
-              tooltip: '模式與外觀',
-              onPressed: _openSettingsSheet,
-              icon: const Icon(Icons.tune_rounded, size: 22),
-            ),
-          ),
-          const SizedBox(width: 4),
-        ],
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              controller: _scrollController,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
               children: [
+                _buildCalendarCard(),
+                const SizedBox(height: 12),
                 _panel(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          IconButton(
-                            tooltip: '前一天',
-                            onPressed: () => _selectDate(
-                              _selectedDate.subtract(const Duration(days: 1)),
-                            ),
-                            icon: const Icon(Icons.chevron_left),
-                          ),
-                          Expanded(
-                            child: Text(
-                              '${d.solarDateText} · ${d.weekdayText}',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: t.textSecondary,
-                                fontFeatures: const [FontFeature.tabularFigures()],
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: '後一天',
-                            onPressed: () => _selectDate(
-                              _selectedDate.add(const Duration(days: 1)),
-                            ),
-                            icon: const Icon(Icons.chevron_right),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -388,18 +560,32 @@ class _HomePageState extends State<HomePage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
+                                  '${d.solarDateText} · ${d.weekdayText}',
+                                  style: TextStyle(
+                                    color: t.textSecondary,
+                                    fontSize: 13,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
                                   d.lunarDateText,
                                   style: TextStyle(
                                     color: t.textPrimary,
-                                    fontSize: 34,
+                                    fontSize: 30,
                                     fontWeight: FontWeight.w700,
                                     height: 1.15,
                                   ),
                                 ),
-                                const SizedBox(height: 6),
+                                const SizedBox(height: 4),
                                 Text(
                                   '${d.yearGanZhi}（${d.zodiac}）· ${d.monthGanZhi} · ${d.dayGanZhi}',
-                                  style: TextStyle(color: t.textSecondary),
+                                  style: TextStyle(
+                                    color: t.textSecondary,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ],
                             ),
@@ -424,17 +610,17 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
                           _MetaPill(label: '沖煞', value: d.chongSha),
                           _MetaPill(label: '節氣', value: d.nextSolarTermHint),
-                          if (!isElder) _MetaPill(label: '月相', value: d.moonPhase),
+                          _MetaPill(label: '月相', value: d.moonPhase),
                         ],
                       ),
-                      Divider(height: 28, color: t.border, thickness: t.borderWidth),
+                      Divider(height: 26, color: t.border, thickness: t.borderWidth),
                       _YiJiRow(
                         isYi: true,
                         terms: d.yi,
@@ -474,7 +660,7 @@ class _HomePageState extends State<HomePage> {
                             children: [
                               Expanded(
                                 child: Text(
-                                  isElder ? '展開詳細黃曆與時辰' : '詳細黃曆與十二時辰',
+                                  '詳細黃曆與十二時辰吉凶',
                                   style: TextStyle(
                                     color: t.textPrimary,
                                     fontWeight: FontWeight.w600,
@@ -496,7 +682,7 @@ class _HomePageState extends State<HomePage> {
                         curve: Curves.easeOut,
                         child: _showDetails
                             ? Padding(
-                                padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -516,67 +702,7 @@ class _HomePageState extends State<HomePage> {
                                       ),
                                     ),
                                     const SizedBox(height: 8),
-                                    ...d.hours.map((h) {
-                                      final lucky = h.fortune == '吉';
-                                      return Container(
-                                        margin: const EdgeInsets.only(bottom: 6),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 8,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(
-                                            color: t.border,
-                                            width: t.borderWidth,
-                                          ),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            SizedBox(
-                                              width: 58,
-                                              child: Text(
-                                                '${h.hourBranch}時',
-                                                style: TextStyle(
-                                                  color: t.textPrimary,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: Text(
-                                                '${h.timeRange} · ${h.ganZhi}',
-                                                style: TextStyle(
-                                                  color: t.textSecondary,
-                                                  fontSize: 12,
-                                                  fontFeatures: const [
-                                                    FontFeature.tabularFigures(),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                horizontal: 8,
-                                                vertical: 2,
-                                              ),
-                                              decoration: BoxDecoration(
-                                                color: lucky ? t.yiBg : t.jiBg,
-                                                borderRadius: BorderRadius.circular(4),
-                                              ),
-                                              child: Text(
-                                                h.fortune,
-                                                style: TextStyle(
-                                                  color: lucky ? t.yiColor : t.jiColor,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    }),
+                                    _buildHourGrid(d),
                                   ],
                                 ),
                               )
@@ -589,6 +715,98 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ),
+      ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: t.border, width: t.borderWidth),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: 0,
+          onDestinationSelected: _onBottomNavTap,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.calendar_month_outlined),
+              selectedIcon: Icon(Icons.calendar_month),
+              label: '萬年曆',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.today_outlined),
+              selectedIcon: Icon(Icons.today),
+              label: '回到今天',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.tune_outlined),
+              selectedIcon: Icon(Icons.tune_rounded),
+              label: '設定',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HourCell extends StatelessWidget {
+  final HourFortune hour;
+  final AlmanacTheme theme;
+
+  const _HourCell({required this.hour, required this.theme});
+
+  @override
+  Widget build(BuildContext context) {
+    final lucky = hour.fortune == '吉';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: theme.border, width: theme.borderWidth),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${hour.hourBranch}時 · ${hour.ganZhi}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: theme.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: lucky ? theme.yiBg : theme.jiBg,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  hour.fortune,
+                  style: TextStyle(
+                    color: lucky ? theme.yiColor : theme.jiColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            hour.timeRange,
+            style: TextStyle(
+              color: theme.textSecondary,
+              fontSize: 11,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -728,11 +946,13 @@ class _DetailLine extends StatelessWidget {
 
 class _ChoiceChipButton extends StatelessWidget {
   final String label;
+  final Color? swatch;
   final bool selected;
   final VoidCallback onTap;
 
   const _ChoiceChipButton({
     required this.label,
+    this.swatch,
     required this.selected,
     required this.onTap,
   });
@@ -744,7 +964,7 @@ class _ChoiceChipButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(999),
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 38),
+        constraints: const BoxConstraints(minHeight: 40),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? t.accent : Colors.transparent,
@@ -754,13 +974,29 @@ class _ChoiceChipButton extends StatelessWidget {
             width: t.borderWidth,
           ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : t.textPrimary,
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (swatch != null) ...[
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: selected ? Colors.white : swatch,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                color: selected ? Colors.white : t.textPrimary,
+                fontSize: 13,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ],
         ),
       ),
     );
