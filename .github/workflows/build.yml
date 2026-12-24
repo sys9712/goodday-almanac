@@ -1,0 +1,183 @@
+name: Build GoodDay Almanac
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_android:
+        description: "Android APK (split-per-abi)"
+        type: boolean
+        default: true
+      build_web:
+        description: "Web (PWA)"
+        type: boolean
+        default: true
+      build_linux:
+        description: "Linux (x64 bundle)"
+        type: boolean
+        default: false
+      build_windows:
+        description: "Windows (x64 bundle)"
+        type: boolean
+        default: false
+      build_macos:
+        description: "macOS (unsigned .app)"
+        type: boolean
+        default: false
+      build_ios:
+        description: "iOS (unsigned .app)"
+        type: boolean
+        default: false
+
+jobs:
+  verify:
+    name: Analyze & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.0"
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  android:
+    name: Build Android APK
+    needs: verify
+    if: ${{ inputs.build_android }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.0"
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goodday-android-apk
+          path: build/app/outputs/flutter-apk/*.apk
+          retention-days: 14
+
+  web:
+    name: Build Web
+    needs: verify
+    if: ${{ inputs.build_web }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.0"
+          cache: true
+      - run: flutter pub get
+      - run: flutter build web --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goodday-web
+          path: build/web
+          retention-days: 14
+
+  linux:
+    name: Build Linux
+    needs: verify
+    if: ${{ inputs.build_linux }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.0"
+          cache: true
+      - run: flutter pub get
+      - run: flutter build linux --release
+      - run: tar -C build/linux/x64/release/bundle -czf goodday-linux-x64.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goodday-linux-x64
+          path: goodday-linux-x64.tar.gz
+          retention-days: 14
+
+  windows:
+    name: Build Windows
+    needs: verify
+    if: ${{ inputs.build_windows }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.0"
+          cache: true
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - name: Archive Windows bundle
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath goodday-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goodday-windows-x64
+          path: goodday-windows-x64.zip
+          retention-days: 14
+
+  macos:
+    name: Build macOS (unsigned)
+    needs: verify
+    if: ${{ inputs.build_macos }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.0"
+          cache: true
+      - run: flutter pub get
+      - run: flutter build macos --release
+      - name: Archive macOS app
+        run: ditto -c -k --keepParent "build/macos/Build/Products/Release/goodday_almanac.app" goodday-macos.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goodday-macos
+          path: goodday-macos.zip
+          retention-days: 14
+
+  ios:
+    name: Build iOS (unsigned)
+    needs: verify
+    if: ${{ inputs.build_ios }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.0"
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - name: Archive unsigned iOS app
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r goodday-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goodday-ios-unsigned
+          path: goodday-ios-unsigned.ipa
+          retention-days: 14
