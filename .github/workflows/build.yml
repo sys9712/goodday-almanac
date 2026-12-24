@@ -94,10 +94,17 @@ jobs:
       - run: flutter pub get
       - run: flutter build web --release
       - uses: actions/upload-artifact@v4
+        if: ${{ inputs.build_web_pwa }}
         with:
           name: goodday-web-pwa
           path: build/web
           retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.build_web_win || inputs.build_web_linux || inputs.build_web_macos }}
+        with:
+          name: _internal-web-assets
+          path: build/web
+          retention-days: 1
 
   web_win:
     name: Package Web Single-File (Windows, Tray, No Console)
@@ -111,7 +118,7 @@ jobs:
           go-version: "1.22"
       - uses: actions/download-artifact@v4
         with:
-          name: goodday-web-pwa
+          name: _internal-web-assets
           path: tools/web_launcher/web
       - name: Build Windows GUI single-file executable
         shell: pwsh
@@ -143,7 +150,7 @@ jobs:
           go-version: "1.22"
       - uses: actions/download-artifact@v4
         with:
-          name: goodday-web-pwa
+          name: _internal-web-assets
           path: tools/web_launcher/web
       - name: Build Linux single-file executable
         run: |
@@ -158,7 +165,7 @@ jobs:
           retention-days: 14
 
   web_macos:
-    name: Package Web Single-File (macOS, Tray)
+    name: Package Web Single-File (macOS, Tray .app)
     needs: web_build
     if: ${{ inputs.build_web_macos }}
     runs-on: macos-latest
@@ -169,18 +176,44 @@ jobs:
           go-version: "1.22"
       - uses: actions/download-artifact@v4
         with:
-          name: goodday-web-pwa
+          name: _internal-web-assets
           path: tools/web_launcher/web
-      - name: Build macOS single-file executable
+      - name: Build macOS Tray single-app bundle (no Terminal window)
         run: |
           cd tools/web_launcher
           go mod tidy
-          mkdir -p out
-          go build -ldflags="-s -w" -o out/goodday-web-macos-arm64 .
+          mkdir -p out/GoodDay.app/Contents/MacOS out/GoodDay.app/Contents/Resources
+          go build -ldflags="-s -w" -o out/GoodDay.app/Contents/MacOS/goodday-web-macos-arm64 .
+          chmod +x out/GoodDay.app/Contents/MacOS/goodday-web-macos-arm64
+          cat > out/GoodDay.app/Contents/Info.plist <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>看好日</string>
+            <key>CFBundleDisplayName</key><string>看好日</string>
+            <key>CFBundleIdentifier</key><string>com.goodday.almanac.webtray</string>
+            <key>CFBundleVersion</key><string>1.0.0</string>
+            <key>CFBundleExecutable</key><string>goodday-web-macos-arm64</string>
+            <key>CFBundleIconFile</key><string>AppIcon</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>LSUIElement</key><true/>
+          </dict>
+          </plist>
+          EOF
+          ICONSET=/tmp/AppIcon.iconset
+          rm -rf "$ICONSET" && mkdir -p "$ICONSET"
+          SRC=../../assets/icons/app_icon_1024.png
+          for s in 16 32 128 256 512; do
+            sips -z $s $s "$SRC" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null
+            sips -z $((s*2)) $((s*2)) "$SRC" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
+          done
+          iconutil -c icns "$ICONSET" -o out/GoodDay.app/Contents/Resources/AppIcon.icns
+          ditto -c -k --keepParent out/GoodDay.app out/GoodDay-macOS-Tray.zip
       - uses: actions/upload-artifact@v4
         with:
           name: goodday-web-macos-single
-          path: tools/web_launcher/out/goodday-web-macos-arm64
+          path: tools/web_launcher/out/GoodDay-macOS-Tray.zip
           retention-days: 14
 
   linux:
