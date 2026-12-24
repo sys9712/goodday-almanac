@@ -25,23 +25,27 @@ class UserSettings {
   final AlmanacThemeId themeId;
   final AlmanacFontScale fontScale;
   final int splashSeconds;
+  final bool weekStartsOnMonday;
 
   const UserSettings({
     this.themeId = AlmanacThemeId.paper,
     this.fontScale = AlmanacFontScale.normal,
     this.splashSeconds = defaultSplashSeconds,
+    this.weekStartsOnMonday = false,
   });
 
   UserSettings copyWith({
     AlmanacThemeId? themeId,
     AlmanacFontScale? fontScale,
     int? splashSeconds,
+    bool? weekStartsOnMonday,
   }) {
     return UserSettings(
       themeId: themeId ?? this.themeId,
       fontScale: fontScale ?? this.fontScale,
       splashSeconds: (splashSeconds ?? this.splashSeconds)
           .clamp(minSplashSeconds, maxSplashSeconds),
+      weekStartsOnMonday: weekStartsOnMonday ?? this.weekStartsOnMonday,
     );
   }
 
@@ -49,6 +53,7 @@ class UserSettings {
         'themeId': themeId.name,
         'fontScale': fontScale.name,
         'splashSeconds': splashSeconds.clamp(minSplashSeconds, maxSplashSeconds),
+        'weekStartsOnMonday': weekStartsOnMonday,
       };
 
   String toJsonString() => jsonEncode(toJson());
@@ -72,6 +77,7 @@ class UserSettings {
           orElse: () => AlmanacFontScale.normal,
         ),
         splashSeconds: splash,
+        weekStartsOnMonday: map['weekStartsOnMonday'] == true,
       );
     } catch (_) {
       return const UserSettings();

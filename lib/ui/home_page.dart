@@ -8,6 +8,7 @@ import '../data/yi_ji_dict.dart';
 import '../models/day_almanac.dart';
 import '../models/user_settings.dart';
 import '../theme/almanac_themes.dart';
+import '../utils/tray_sync.dart';
 
 class HomePage extends StatefulWidget {
   final UserSettings settings;
@@ -26,7 +27,8 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  static const _weekHeaders = ['日', '一', '二', '三', '四', '五', '六'];
+  static const _sundayFirstHeaders = ['日', '一', '二', '三', '四', '五', '六'];
+  static const _mondayFirstHeaders = ['一', '二', '三', '四', '五', '六', '日'];
 
   late DateTime _selectedDate;
   late DateTime _displayMonth;
@@ -42,6 +44,16 @@ class _HomePageState extends State<HomePage> {
     _displayMonth = DateTime(now.year, now.month, 1);
     _almanac = AlmanacEngine.getDay(_selectedDate);
     _scrollController = ScrollController();
+    _syncTodayToTray(_almanac);
+  }
+
+  void _syncTodayToTray(DayAlmanac d) {
+    final yi = d.yi.take(3).join('、');
+    final ji = d.ji.take(2).join('、');
+    syncTrayInfo(
+      tooltip: '看好日｜${d.lunarDateText}（${d.dayGanZhi}）',
+      summary: '宜：$yi${ji.isNotEmpty ? ' ／ 忌：$ji' : ''}',
+    );
   }
 
   @override
@@ -196,8 +208,8 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 16),
               Text(
-                '主題（六種任選）',
-                style: TextStyle(color: t.textSecondary, fontSize: 13),
+                '主題（八種任選）',
+                style: Theme.of(context).textTheme.labelLarge,
               ),
               const SizedBox(height: 10),
               Wrap(
@@ -221,8 +233,39 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 18),
               Text(
+                '每週開始日（預設週日）',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  _ChoiceChipButton(
+                    label: '週日開始',
+                    selected: !widget.settings.weekStartsOnMonday,
+                    onTap: () {
+                      widget.onSettingsChanged(
+                        widget.settings.copyWith(weekStartsOnMonday: false),
+                      );
+                      Navigator.pop(ctx);
+                    },
+                  ),
+                  _ChoiceChipButton(
+                    label: '週一開始',
+                    selected: widget.settings.weekStartsOnMonday,
+                    onTap: () {
+                      widget.onSettingsChanged(
+                        widget.settings.copyWith(weekStartsOnMonday: true),
+                      );
+                      Navigator.pop(ctx);
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text(
                 '字體大小',
-                style: TextStyle(color: t.textSecondary, fontSize: 13),
+                style: Theme.of(context).textTheme.labelLarge,
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -243,7 +286,7 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 18),
               Text(
                 '開機畫面停留秒數（設 0 直接進入主頁）',
-                style: TextStyle(color: t.textSecondary, fontSize: 13),
+                style: Theme.of(context).textTheme.labelLarge,
               ),
               const SizedBox(height: 8),
               Wrap(
@@ -288,7 +331,7 @@ class _HomePageState extends State<HomePage> {
     return ClipRRect(
       borderRadius: BorderRadius.circular(t.cardRadius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
         child: box,
       ),
     );
@@ -296,10 +339,14 @@ class _HomePageState extends State<HomePage> {
 
   Widget _buildCalendarCard() {
     final t = context.almanacTheme;
+    final tt = Theme.of(context).textTheme;
+    final mondayFirst = widget.settings.weekStartsOnMonday;
+    final headers = mondayFirst ? _mondayFirstHeaders : _sundayFirstHeaders;
     final year = _displayMonth.year;
     final month = _displayMonth.month;
     final firstDay = DateTime(year, month, 1);
-    final leadingBlanks = firstDay.weekday % 7; // Sunday = 0
+    final leadingBlanks =
+        mondayFirst ? firstDay.weekday - 1 : firstDay.weekday % 7;
     final daysInMonth = DateTime(year, month + 1, 0).day;
     final totalCells = ((leadingBlanks + daysInMonth + 6) ~/ 7) * 7;
     final rowCount = totalCells ~/ 7;
@@ -325,12 +372,7 @@ class _HomePageState extends State<HomePage> {
                     child: Text(
                       '$year 年 $month 月',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: t.textPrimary,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                      style: tt.titleMedium,
                     ),
                   ),
                 ),
@@ -345,14 +387,15 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 6),
           Row(
             children: List.generate(7, (i) {
-              final isWeekend = i == 0 || i == 6;
+              final isWeekend =
+                  mondayFirst ? (i == 5 || i == 6) : (i == 0 || i == 6);
               return Expanded(
                 child: Center(
                   child: Text(
-                    _weekHeaders[i],
-                    style: TextStyle(
+                    headers[i],
+                    style: tt.labelSmall?.copyWith(
                       fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                       color: isWeekend ? t.accent : t.textSecondary,
                     ),
                   ),
@@ -377,7 +420,8 @@ class _HomePageState extends State<HomePage> {
                 final isSelected = date.year == _selectedDate.year &&
                     date.month == _selectedDate.month &&
                     date.day == _selectedDate.day;
-                final isWeekend = col == 0 || col == 6;
+                final isWeekend = date.weekday == DateTime.saturday ||
+                    date.weekday == DateTime.sunday;
                 final subLabel = info.solarTerm ??
                     (info.lunarDay == 1
                         ? info.lunarDateText.substring(
@@ -561,31 +605,17 @@ class _HomePageState extends State<HomePage> {
                               children: [
                                 Text(
                                   '${d.solarDateText} · ${d.weekdayText}',
-                                  style: TextStyle(
-                                    color: t.textSecondary,
-                                    fontSize: 13,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
+                                  style: Theme.of(context).textTheme.labelLarge,
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   d.lunarDateText,
-                                  style: TextStyle(
-                                    color: t.textPrimary,
-                                    fontSize: 30,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.15,
-                                  ),
+                                  style: Theme.of(context).textTheme.displaySmall,
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   '${d.yearGanZhi}（${d.zodiac}）· ${d.monthGanZhi} · ${d.dayGanZhi}',
-                                  style: TextStyle(
-                                    color: t.textSecondary,
-                                    fontSize: 13,
-                                  ),
+                                  style: Theme.of(context).textTheme.labelLarge,
                                 ),
                               ],
                             ),
@@ -601,11 +631,7 @@ class _HomePageState extends State<HomePage> {
                             ),
                             child: Text(
                               '${d.dayTianShenLuck} · ${d.jianChu}日',
-                              style: TextStyle(
-                                color: t.accent,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
-                              ),
+                              style: Theme.of(context).textTheme.labelMedium,
                             ),
                           ),
                         ],

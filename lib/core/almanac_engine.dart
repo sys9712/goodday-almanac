@@ -1,6 +1,7 @@
 import 'package:lunar/lunar.dart';
 
 import '../models/day_almanac.dart';
+import '../utils/s2t.dart';
 
 /// 邊界日期超出 1900–2100 年時拋出之明確例外
 class AlmanacRangeException implements Exception {
@@ -11,7 +12,7 @@ class AlmanacRangeException implements Exception {
   String toString() => message;
 }
 
-/// 純 Dart `lunar` 套件封裝引擎（零第三方依賴、離線優先、不耦合 UI）
+/// 純 Dart `lunar` 套件封裝引擎（零第三方依賴、離線優先、統一輸出繁體中文）
 class AlmanacEngine {
   static const int minYear = 1900;
   static const int maxYear = 2100;
@@ -40,7 +41,7 @@ class AlmanacEngine {
     }
   }
 
-  /// 取得指定國曆日期之完整農民曆資訊
+  /// 取得指定國曆日期之完整農民曆資訊（全欄位繁體中文）
   static DayAlmanac getDay(DateTime date) {
     _validateYear(date.year);
     final normalized = DateTime(date.year, date.month, date.day);
@@ -55,10 +56,11 @@ class AlmanacEngine {
     final lunar = solar.getLunar();
     final month = lunar.getMonth();
     final isLeap = month < 0;
-    final jieQi = lunar.getJieQi();
+    final rawJieQi = lunar.getJieQi();
+    final jieQi = toTraditionalChinese(rawJieQi);
     String? termTime;
-    if (jieQi.isNotEmpty) {
-      final jqSolar = lunar.getJieQiTable()[jieQi];
+    if (rawJieQi.isNotEmpty) {
+      final jqSolar = lunar.getJieQiTable()[rawJieQi];
       if (jqSolar != null) {
         final hh = jqSolar.getHour().toString().padLeft(2, '0');
         final mm = jqSolar.getMinute().toString().padLeft(2, '0');
@@ -74,32 +76,34 @@ class AlmanacEngine {
       nextSolar.getDay(),
     );
     final diffDays = nextDate.difference(normalized).inDays;
+    final nextJqName = toTraditionalChinese(nextJq.getName());
     final nextHint = jieQi.isNotEmpty
         ? '今日節氣：$jieQi${termTime != null ? ' ($termTime)' : ''}'
-        : '距「${nextJq.getName()}」還有 $diffDays 天';
+        : '距「$nextJqName」還有 $diffDays 天';
 
     final times = lunar.getTimes();
     final hours = <HourFortune>[];
     for (var i = 0; i < 12 && i < times.length; i++) {
       final t = times[i];
       hours.add(HourFortune(
-        hourBranch: t.getZhi(),
+        hourBranch: toTraditionalChinese(t.getZhi()),
         timeRange: _timeRanges[i],
-        ganZhi: t.getGanZhi(),
-        fortune: t.getTianShenLuck(),
-        yi: t.getYi(),
-        ji: t.getJi(),
+        ganZhi: toTraditionalChinese(t.getGanZhi()),
+        fortune: toTraditionalChinese(t.getTianShenLuck()),
+        yi: toTraditionalList(t.getYi()),
+        ji: toTraditionalList(t.getJi()),
       ));
     }
 
-    final lunarDateText =
-        '${isLeap ? '閏' : ''}${lunar.getMonthInChinese().replaceAll('闰', '')}月${lunar.getDayInChinese()}';
+    final monthText = toTraditionalChinese(lunar.getMonthInChinese());
+    final dayText = toTraditionalChinese(lunar.getDayInChinese());
+    final lunarDateText = '${isLeap ? '閏' : ''}$monthText月$dayText';
 
-    final luckyDirs = [
+    final luckyDirs = toTraditionalChinese([
       '財神 ${lunar.getDayPositionCaiDesc()}',
       '喜神 ${lunar.getDayPositionXiDesc()}',
       '福神 ${lunar.getDayPositionFuDesc()}',
-    ].join(' · ');
+    ].join(' · '));
 
     return DayAlmanac(
       solarDate: normalized,
@@ -111,24 +115,30 @@ class AlmanacEngine {
       lunarDay: lunar.getDay(),
       isLeapMonth: isLeap,
       lunarDateText: lunarDateText,
-      yearGanZhi: '${lunar.getYearInGanZhi()}年',
-      monthGanZhi: '${lunar.getMonthInGanZhi()}月',
-      dayGanZhi: '${lunar.getDayInGanZhi()}日',
-      zodiac: lunar.getYearShengXiao(),
+      yearGanZhi: '${toTraditionalChinese(lunar.getYearInGanZhi())}年',
+      monthGanZhi: '${toTraditionalChinese(lunar.getMonthInGanZhi())}月',
+      dayGanZhi: '${toTraditionalChinese(lunar.getDayInGanZhi())}日',
+      zodiac: toTraditionalChinese(lunar.getYearShengXiao()),
       solarTerm: jieQi.isEmpty ? null : jieQi,
       solarTermTime: termTime,
       nextSolarTermHint: nextHint,
-      chongSha: '沖${lunar.getDayChongShengXiao()} 煞${lunar.getDaySha()}',
-      jianChu: lunar.getZhiXing(),
-      xingXiu: '${lunar.getXiu()}${lunar.getAnimal()}（${lunar.getXiuLuck()}）',
-      pengZu: '${lunar.getPengZuGan()} ${lunar.getPengZuZhi()}',
-      taiShen: lunar.getDayPositionTai(),
+      chongSha: toTraditionalChinese(
+        '沖${lunar.getDayChongShengXiao()} 煞${lunar.getDaySha()}',
+      ),
+      jianChu: toTraditionalChinese(lunar.getZhiXing()),
+      xingXiu: toTraditionalChinese(
+        '${lunar.getXiu()}${lunar.getAnimal()}（${lunar.getXiuLuck()}）',
+      ),
+      pengZu: toTraditionalChinese(
+        '${lunar.getPengZuGan()} ${lunar.getPengZuZhi()}',
+      ),
+      taiShen: toTraditionalChinese(lunar.getDayPositionTai()),
       luckyDirections: luckyDirs,
-      dayTianShen: lunar.getDayTianShen(),
-      dayTianShenLuck: lunar.getDayTianShenLuck(),
-      moonPhase: lunar.getYueXiang(),
-      yi: lunar.getDayYi(),
-      ji: lunar.getDayJi(),
+      dayTianShen: toTraditionalChinese(lunar.getDayTianShen()),
+      dayTianShenLuck: toTraditionalChinese(lunar.getDayTianShenLuck()),
+      moonPhase: toTraditionalChinese(lunar.getYueXiang()),
+      yi: toTraditionalList(lunar.getDayYi()),
+      ji: toTraditionalList(lunar.getDayJi()),
       hours: hours,
     );
   }
@@ -144,10 +154,9 @@ class AlmanacEngine {
       dateTime.minute,
       dateTime.second,
     );
-    // 晚子時（23:00–23:59）以次日日柱計算（lunar EightChar sect 1 規則）
     final eightChar = solar.getLunar().getEightChar();
     eightChar.setSect(1);
-    return eightChar.getDay();
+    return toTraditionalChinese(eightChar.getDay());
   }
 
   /// 農曆 ⇄ 國曆：將農曆年月日轉為對應國曆 DateTime

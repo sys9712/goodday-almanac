@@ -3,27 +3,41 @@ import 'package:goodday_almanac/models/user_settings.dart';
 import 'package:goodday_almanac/theme/almanac_themes.dart';
 
 void main() {
-  test('supports exactly 6 themes via AlmanacTheme.byId', () {
-    expect(AlmanacThemeId.values.length, 6);
+  test('supports exactly 8 themes, all with 4-character Chinese names', () {
+    expect(AlmanacThemeId.values.length, 8);
     for (final id in AlmanacThemeId.values) {
-      expect(AlmanacTheme.byId(id).id, id);
+      final theme = AlmanacTheme.byId(id);
+      expect(theme.id, id);
+      expect(
+        theme.displayName.length,
+        4,
+        reason: '${theme.displayName} must be 4 characters',
+      );
     }
+    // 雲霧玻璃不透明度須高於 85%，避免與底層內容混色
+    expect(AlmanacTheme.glass.surface.a, greaterThanOrEqualTo(0.85));
   });
 
-  test('defaults to paper theme, normal font, and 3s splash', () {
+  test('defaults to paper theme, normal font, 3s splash, and Sunday start', () {
     const s = UserSettings();
     expect(s.themeId, AlmanacThemeId.paper);
     expect(s.fontScale, AlmanacFontScale.normal);
     expect(s.splashSeconds, 3);
+    expect(s.weekStartsOnMonday, isFalse);
   });
 
-  test('clamps splashSeconds between 0 and 5 and ignores legacy profileMode', () {
+  test('serializes weekStartsOnMonday, clamps splashSeconds, ignores profileMode', () {
     final s0 = UserSettings.fromJsonString(
-      '{"profileMode":"elder","themeId":"celadon","fontScale":"large","splashSeconds":0}',
+      '{"profileMode":"elder","themeId":"sakura","fontScale":"large","splashSeconds":0,"weekStartsOnMonday":true}',
     );
-    expect(s0.themeId, AlmanacThemeId.celadon);
+    expect(s0.themeId, AlmanacThemeId.sakura);
     expect(s0.fontScale, AlmanacFontScale.large);
     expect(s0.splashSeconds, 0);
+    expect(s0.weekStartsOnMonday, isTrue);
+
+    final roundTrip = UserSettings.fromJsonString(s0.toJsonString());
+    expect(roundTrip.weekStartsOnMonday, isTrue);
+    expect(roundTrip.themeId, AlmanacThemeId.sakura);
 
     final sHigh = UserSettings.fromJsonString('{"splashSeconds":99}');
     expect(sHigh.splashSeconds, 5);

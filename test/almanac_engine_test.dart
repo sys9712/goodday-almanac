@@ -52,5 +52,33 @@ void main() {
       expect(d.solarTerm, '冬至');
       expect(d.solarTermTime, isNotNull);
     });
+
+    test('converts lunar outputs to Traditional Chinese across a full year', () {
+      const forbidden = [
+        '闰', '开', '动', '纳', '会', '惊', '蛰', '谷', '满', '财', '冲', '发',
+        '订', '迁', '墙', '扫', '饰', '盖', '仓', '竖', '补', '经', '络', '酿',
+        '龙', '马', '鸡', '猪', '贵', '阳', '阴', '气', '节', '时', '门', '历',
+      ];
+      for (var m = 1; m <= 12; m++) {
+        final d = AlmanacEngine.getDay(DateTime(2026, m, 15));
+        final allText = [
+          d.lunarDateText,
+          d.chongSha,
+          d.jianChu,
+          d.xingXiu,
+          d.pengZu,
+          d.taiShen,
+          d.luckyDirections,
+          d.moonPhase,
+          d.nextSolarTermHint,
+          ...d.yi,
+          ...d.ji,
+          ...d.hours.map((h) => '${h.ganZhi}${h.fortune}'),
+        ].join('|');
+        for (final ch in forbidden) {
+          expect(allText.contains(ch), isFalse, reason: 'Found simplified $ch on 2026-$m-15: $allText');
+        }
+      }
+    });
   });
 }
