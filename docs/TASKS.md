@@ -1,19 +1,21 @@
 # 開發任務與驗收清單（TASKS）
 
-- **版本**：v2.0（純 Flutter / Dart 全平台版）
+- **版本**：v2.3（純 Flutter / Dart 全平台版｜8 種四字主題｜繁體化修正｜獨立設定頁）
 
 ---
 
-## Phase 1：核心引擎、看板與雙預設模式（MVP / P0）
+## Phase 1：核心引擎、萬年曆與設定頁（MVP / P0）
 
-- [ ] **專案骨架與資源設定**：建立 `lib/models/`、`lib/core/`、`lib/data/`、`lib/theme/`、`lib/l10n/`、`lib/ui/`、`lib/utils/`、`assets/data/`、`tools/` 分層目錄，並於 `pubspec.yaml` 宣告靜態資源。
-- [ ] **多語系基礎**：設定 `flutter_localizations` 與 ARB 資源檔（`zh_TW` / `zh_CN`），實作 `auto` / `zh_TW` / `zh_CN` 切換，確認 Widget 無硬編碼 UI 字串。
-- [ ] **核心曆法引擎**：整合純 Dart `lunar` 套件實作 `lib/core/almanac_engine.dart`（1900–2100 邊界防護），撰寫早晚子時、閏月、節氣交接時刻單元測試。
-- [ ] **主題與雙預設模式**：依 `ARCHITECTURE.md` 實作 `lib/theme/almanac_themes.dart`（`paper`、`dark`、`glass`、`high_contrast`）與 `modern` / `elder` 雙預設模式、`settings_store.dart`（含 `try/catch` 降級）。
-- [ ] **宜忌白話與現代詞典**：建立 `assets/data/dictionary/yi_ji_terms_zh_tw.json` 與 `zh_cn.json`（含傳統白話說明＋現代生活對應提示）。
-- [ ] **首頁每日黃曆看板**：實作國農曆、干支、宜忌白話彈窗、沖煞、折疊式詳細黃曆與十二時辰；驗證長輩模式自動精簡首頁資訊。
-- [ ] **雙向萬年曆與跳轉**：實作國農曆並列月視圖、色點標記與「國曆 ⇄ 農曆」快速跳轉。
-- [ ] **Phase 1 驗收**：`flutter analyze` 零警告、`flutter test` 全綠、記錄初始 Android split APK 與 Web gzip 體積基準。
+- [x] **專案骨架與資源設定**：建立 `lib/models/`、`lib/core/`、`lib/data/`、`lib/theme/`、`lib/ui/`、`lib/utils/`、`assets/data/`、`assets/icons/`、`assets/images/`、`tools/` 分層目錄，並於 `pubspec.yaml` 宣告靜態資源。
+- [x] **預設繁體中文與 `lunar` 繁化層**：導入 `flutter_localizations`（預設 `Locale('zh', 'TW')`）與零依賴 `lib/utils/s2t.dart`（完整覆蓋 `lunar-1.8.0` 輸出繁轉）；簡繁 ARB 切換留待 Phase 2。
+- [x] **核心曆法引擎**：整合純 Dart `lunar` 套件實作 `lib/core/almanac_engine.dart`（1900–2100 邊界防護），完成早晚子時、閏月、節氣交接時刻與全年無簡體殘留單元測試。
+- [x] **8 種全四字主題與 UI/UX Pro Max 字體**：實作 `lib/theme/almanac_themes.dart`（宣紙極簡、黛藍墨夜、雲霧玻璃、清晰高對、青瓷水墨、赤金暖韻、櫻粉和風、松煙竹韻）與 8 層 `TextTheme`、`settings_store.dart`（移除雙預設模式，改為直接任選）。
+- [x] **完整宜忌白話與現代詞典**：建立 `assets/data/dictionary/yi_ji_terms_zh_tw.json`（完整收錄 `LunarUtil.YI_JI` 共 142 筆詞彙與現代生活提示）。
+- [x] **有底圖開機頁與獨立設定分頁**：`splash_page.dart`（43 KB 底圖、預設 3 秒可設 0–5 秒、點擊略過）；底部工作列（`萬年曆`／`回到今天`／`設定`）與獨立 `settings_page.dart`（含每週開始日預設週日）。
+- [x] **萬年曆主頁與雙向跳轉**：月曆快取、左右滑動切月、初一／十五／節氣色點、國曆 ⇄ 農曆（含閏月）跳轉視窗；下方選取日黃曆卡含「複製今日黃曆文字」。
+- [x] **十二時辰吉凶一行兩列**：2 欄 × 6 列排版、高亮目前所在時辰、點擊彈出時辰宜忌明細。
+- [x] **全平台原生 App Icon 與單檔 Tray Launcher**：套用彩色 App Icon 至 Android / iOS / macOS / Windows / Web；GitHub Actions 支援各平台與 Web 單檔（無黑框＋常駐單色 Tray）獨立勾選編譯。
+- [ ] **Phase 1 體積基準紀錄**：記錄實際 release Android split APK 與 Web gzip 體積基準。
 
 ---
 

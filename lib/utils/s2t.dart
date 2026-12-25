@@ -102,6 +102,9 @@ const List<MapEntry<String, String>> _phraseMap = [
 ];
 
 const Map<String, String> _charMap = {
+  '馀': '餘',
+  '诸': '諸',
+  '佣': '傭',
   '与': '與',
   '专': '專',
   '东': '東',

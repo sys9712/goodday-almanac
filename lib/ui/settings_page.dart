@@ -1,0 +1,244 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/user_settings.dart';
+import '../theme/almanac_themes.dart';
+
+/// 獨立「設定」分頁（由底部工作列直接切換）
+class SettingsPage extends StatelessWidget {
+  final UserSettings settings;
+  final ValueChanged<UserSettings> onSettingsChanged;
+
+  const SettingsPage({
+    super.key,
+    required this.settings,
+    required this.onSettingsChanged,
+  });
+
+  Widget _sectionCard(BuildContext context, {required Widget child}) {
+    final t = context.almanacTheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: t.surface,
+        borderRadius: BorderRadius.circular(t.cardRadius),
+        border: Border.all(color: t.border, width: t.borderWidth),
+      ),
+      child: child,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.almanacTheme;
+    final tt = Theme.of(context).textTheme;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+      children: [
+        _sectionCard(
+          context,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('主題（八種任選）', style: tt.titleSmall),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: AlmanacThemeId.values.map((id) {
+                  final theme = AlmanacTheme.byId(id);
+                  final selected = settings.themeId == id;
+                  return _SettingChip(
+                    label: theme.displayName,
+                    swatch: theme.accent,
+                    selected: selected,
+                    onTap: () => onSettingsChanged(
+                      settings.copyWith(themeId: id),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _sectionCard(
+          context,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('萬年曆每週開始日', style: tt.titleSmall),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _SettingChip(
+                    label: '週日開始（預設）',
+                    selected: !settings.weekStartsOnMonday,
+                    onTap: () => onSettingsChanged(
+                      settings.copyWith(weekStartsOnMonday: false),
+                    ),
+                  ),
+                  _SettingChip(
+                    label: '週一開始',
+                    selected: settings.weekStartsOnMonday,
+                    onTap: () => onSettingsChanged(
+                      settings.copyWith(weekStartsOnMonday: true),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _sectionCard(
+          context,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('字體大小', style: tt.titleSmall),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: AlmanacFontScale.values.map((scale) {
+                  return _SettingChip(
+                    label: scale.label,
+                    selected: settings.fontScale == scale,
+                    onTap: () => onSettingsChanged(
+                      settings.copyWith(fontScale: scale),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _sectionCard(
+          context,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('開機畫面停留秒數', style: tt.titleSmall),
+              const SizedBox(height: 4),
+              Text('設為 0 秒下次開啟直接進入主頁', style: tt.bodySmall),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [0, 1, 2, 3, 5].map((sec) {
+                  return _SettingChip(
+                    label: sec == 0 ? '0 秒（關閉）' : '$sec 秒',
+                    selected: settings.splashSeconds == sec,
+                    onTap: () => onSettingsChanged(
+                      settings.copyWith(splashSeconds: sec),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _sectionCard(
+          context,
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset(
+                  'assets/icons/app_icon_192.png',
+                  width: 48,
+                  height: 48,
+                  semanticLabel: '看好日圖示',
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('看好日 GoodDay Almanac', style: tt.titleSmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      '版本 1.0.0 · 離線優先 · 零後端 · 無廣告無命理',
+                      style: tt.bodySmall,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '支援 1900–2100 年公農曆查詢，設定僅存於本機。',
+                      style: tt.bodySmall?.copyWith(color: t.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SettingChip extends StatelessWidget {
+  final String label;
+  final Color? swatch;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _SettingChip({
+    required this.label,
+    this.swatch,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.almanacTheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? t.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected ? t.accent : t.border,
+            width: t.borderWidth,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (swatch != null) ...[
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: selected ? Colors.white : swatch,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                color: selected ? Colors.white : t.textPrimary,
+                fontSize: 13,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
