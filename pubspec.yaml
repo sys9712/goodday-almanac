@@ -65,6 +65,7 @@ flutter:
   assets:
     - assets/icons/
     - assets/images/
+    - assets/data/cities.json
     - assets/data/dictionary/
     - assets/data/festivals/
     - assets/data/holidays/

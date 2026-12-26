@@ -1,31 +1,38 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/auspicious_finder.dart';
 import '../core/colophon_formatter.dart';
 import '../core/countdown_service.dart';
+import '../core/era_converter.dart';
 import '../core/fasting_filter.dart';
 import '../core/ics_exporter.dart';
 import '../core/leave_optimizer.dart';
 import '../core/quick_search_engine.dart';
+import '../core/sun_times_calc.dart';
 import '../core/variable_festival_calc.dart';
 import '../data/custom_festival_store.dart';
 import '../data/holiday_repository.dart';
 import '../models/day_almanac.dart';
 import '../models/user_settings.dart';
 import '../theme/almanac_themes.dart';
+import 'share_card_modal.dart';
 
-/// Phase 2 工具中心：萬能搜尋、吉日查詢、連假攻略、節日倒數與拜拜齋期、落款、自訂節日與極簡手帳
+/// Phase 2 & 3 工具中心：萬能搜尋、吉日查詢、連假攻略、拜拜齋期、自訂手帳、戶外節奏、年代換算、美圖分享卡、倒數與落款
 class ToolsPage extends StatefulWidget {
   final DayAlmanac selectedDay;
   final UserSettings settings;
   final ValueChanged<DateTime> onJumpToDate;
+  final ValueChanged<UserSettings> onSettingsChanged;
 
   const ToolsPage({
     super.key,
     required this.selectedDay,
     required this.settings,
     required this.onJumpToDate,
+    required this.onSettingsChanged,
   });
 
   @override
@@ -35,6 +42,7 @@ class ToolsPage extends StatefulWidget {
 class _ToolsPageState extends State<ToolsPage> {
   final _searchCtrl = TextEditingController();
   List<FestivalItem> _festivals = const [];
+  List<CityCoord> _cities = const [CityCoord.taipei];
   Set<String> _holidays2026 = const {};
   Set<String> _holidays2027 = const {};
   CustomFestivalData _customData = const CustomFestivalData();
@@ -57,9 +65,17 @@ class _ToolsPageState extends State<ToolsPage> {
     final h26 = await HolidayRepository.offDaySet('TW', 2026);
     final h27 = await HolidayRepository.offDaySet('TW', 2027);
     final custom = await CustomFestivalStore.load();
+    List<CityCoord> cities = const [CityCoord.taipei];
+    try {
+      final raw = await rootBundle.loadString('assets/data/cities.json');
+      cities = (jsonDecode(raw) as List<dynamic>)
+          .map((e) => CityCoord.fromJson(e as Map<String, dynamic>))
+          .toList(growable: false);
+    } catch (_) {}
     if (!mounted) return;
     setState(() {
       _festivals = fests;
+      _cities = cities;
       _holidays2026 = h26;
       _holidays2027 = h27;
       _customData = custom;
@@ -622,6 +638,146 @@ class _ToolsPageState extends State<ToolsPage> {
     );
   }
 
+  Future<void> _openSunModal() async {
+    final t = context.almanacTheme;
+    var cityId = widget.settings.selectedCityId;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: t.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(t.cardRadius)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) {
+          final city = _cities.firstWhere(
+            (c) => c.id == cityId,
+            orElse: () => CityCoord.taipei,
+          );
+          final sun = SunTimesCalc.compute(widget.selectedDay.solarDate, city);
+          final tide = SunTimesCalc.tideHint(widget.selectedDay.lunarDay);
+          final seasonal = SunTimesCalc.seasonalNote(
+            widget.selectedDay.solarTerm,
+            widget.selectedDay.lunarMonth,
+          );
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('戶外與生活節奏（零 GPS）', style: Theme.of(ctx).textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: city.id,
+                    decoration: const InputDecoration(
+                      labelText: '選擇參考城市（免定位權限）',
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _cities
+                        .map((c) => DropdownMenuItem(
+                              value: c.id,
+                              child: Text('${c.name}（${c.region}）'),
+                            ))
+                        .toList(),
+                    onChanged: (v) {
+                      if (v == null) return;
+                      setS(() => cityId = v);
+                      widget.onSettingsChanged(
+                        widget.settings.copyWith(selectedCityId: v),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  _InfoRow('日出 / 日落', '${sun.sunrise}  /  ${sun.sunset}'),
+                  _InfoRow('日照長度', sun.daylightText),
+                  _InfoRow('清晨黃金時刻', sun.morningGolden),
+                  _InfoRow('傍晚黃金時刻', sun.eveningGolden),
+                  _InfoRow('月相', widget.selectedDay.moonPhase),
+                  _InfoRow('簡易潮汐參考', tide),
+                  _InfoRow('節氣與時令', seasonal),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _openEraModal() async {
+    final t = context.almanacTheme;
+    var year = widget.selectedDay.solarDate.year;
+    final ctrl = TextEditingController(text: '$year');
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: t.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(t.cardRadius)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) {
+          final era = EraConverter.fromSolarYear(year);
+          return SafeArea(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                18,
+                20,
+                24 + MediaQuery.viewInsetsOf(ctx).bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('文史年代雙向換算', style: Theme.of(ctx).textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: ctrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: '輸入西元年份（1900–2100）',
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (v) {
+                      final parsed = int.tryParse(v.trim());
+                      if (parsed != null && parsed >= 1900 && parsed <= 2100) {
+                        setS(() => year = parsed);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 14),
+                  _InfoRow('西元年', '${era.solarYear} 年'),
+                  _InfoRow('民國紀年', era.rocText),
+                  _InfoRow('干支紀年', '${era.ganZhiYear}（生肖${era.zodiac}）'),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: t.accent,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      widget.onJumpToDate(DateTime(era.solarYear, 1, 1));
+                    },
+                    child: Text('跳轉至 ${era.solarYear} 年萬年曆'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    ctrl.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.almanacTheme;
@@ -722,6 +878,35 @@ class _ToolsPageState extends State<ToolsPage> {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _QuickTile(
+                icon: Icons.wb_twilight_outlined,
+                title: '戶外節奏',
+                subtitle: '日出落・潮汐提示',
+                onTap: _openSunModal,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _QuickTile(
+                icon: Icons.history_edu_outlined,
+                title: '年代換算',
+                subtitle: '西元・民國・干支',
+                onTap: _openEraModal,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        _QuickTile(
+          icon: Icons.style_outlined,
+          title: 'IG／LINE 美圖分享卡',
+          subtitle: '9:16 限動／1:1 方圖・即時切換風格與渲染 PNG',
+          onTap: () => showShareCardModal(context, widget.selectedDay),
         ),
         const SizedBox(height: 12),
         _card(
@@ -846,6 +1031,38 @@ class _QuickTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+  const _InfoRow(this.label, this.value);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.almanacTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text(
+              label,
+              style: TextStyle(color: t.textSecondary, fontSize: 13),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(color: t.textPrimary, fontSize: 13, height: 1.4),
+            ),
+          ),
+        ],
       ),
     );
   }

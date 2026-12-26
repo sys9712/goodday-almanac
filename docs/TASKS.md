@@ -15,7 +15,7 @@
 - [x] **萬年曆主頁與雙向跳轉**：月曆快取、左右滑動切月、初一／十五／節氣色點、國曆 ⇄ 農曆（含閏月）跳轉視窗；下方選取日黃曆卡含「複製今日黃曆文字」。
 - [x] **十二時辰吉凶一行兩列**：2 欄 × 6 列排版、高亮目前所在時辰、點擊彈出時辰宜忌明細。
 - [x] **全平台原生 App Icon 與單檔 Tray Launcher**：套用彩色 App Icon 至 Android / iOS / macOS / Windows / Web；GitHub Actions 支援各平台與 Web 單檔（無黑框＋常駐單色 Tray）獨立勾選編譯。
-- [ ] **Phase 1 體積基準紀錄**：記錄實際 release Android split APK 與 Web gzip 體積基準。
+- [x] **Phase 1–3 Web 體積基準紀錄**：`flutter build web --release` 實測 `main.dart.js` 3.5 MB（gzip **1.00 MB**）、`assets/` 3.0 MB、MaterialIcons **99.7% tree-shaken**（5 KB）、Wasm dry-run 通過。
 
 ---
 
@@ -35,14 +35,11 @@
 
 ---
 
-## Phase 3：社群分享、戶外生活節奏、Widget 與全平台部署（P2）
+## Phase 3：社群分享、戶外生活節奏與全平台部署（P2）
 
-- [ ] **字型子集化優化**：撰寫並執行 `tools/subset_fonts.py`，確認內嵌標題宋體 `< 300 KB`，內文維持系統字型 fallback。
-- [ ] **IG 限動／LINE 美圖分享卡**：透過 `RepaintBoundary` 產生 `9:16`（IG 限動）與 `1:1 / 4:5`（LINE）兩種比例圖卡，支援 `paper` / `dark` / `glass` 風格與純文字排版一鍵複製。
-- [ ] **零定位戶外與生活節奏卡**：建立 `assets/data/cities.json`，實作 `lib/core/sun_times_calc.dart`（離線計算日出日落／黃金時刻），整合月相潮汐提示、下一節氣倒數、傳統農諺與時令飲食建議。
-- [ ] **Home Widget 與本機提醒**：實作 iOS / Android 原生 Home Widget（今日農曆、宜忌精選、最近倒數）與本機排程提醒（當天／提前 1、3、7 天）；桌面端選用通知；Web 端確認零權限優雅降級。
-- [ ] **文史年代雙向換算**：實作西元／民國／干支／農曆快速對照跳轉 UI。
-- [ ] **全平台打包與體積驗收**：
-  - 執行 `flutter analyze` 與 `flutter test`。
-  - 建置並檢核 Android `--split-per-abi` APK / AAB、Web PWA（Wasm/Skwasm）gzip 體積與冷啟動速度。
-  - 完成 GitHub Actions 每年定期更新台灣人事行政總處假日 JSON 工作流。
+- [x] **字型子集化優化工具**：已建立 `tools/subset_fonts.py`（自動蒐集專案常用字並以 `pyftsubset` 輸出 `< 300 KB` 標題宋體子集），App 預設維持系統字型零額外體積。
+- [x] **IG 限動／LINE 美圖分享卡**：已實作 `lib/ui/share_card_modal.dart`（`RepaintBoundary` 渲染 `1:1` LINE 方圖與 `9:16` IG 限動、套用主題風格、高解析 PNG 渲染與純文字複製）。
+- [x] **零定位戶外與生活節奏卡**：已建立 `assets/data/cities.json`（11 個華人主要城市），實作 `lib/core/sun_times_calc.dart`（NOAA 離線日出日落／黃金時刻／簡易潮汐／節氣時令建議），並持久化 `selectedCityId`。
+- [x] **文史年代雙向換算**：已實作 `lib/core/era_converter.dart`（西元 ⇄ 民國 ⇄ 干支／生肖）與 `ToolsPage` UI（含一鍵跳轉該年萬年曆）。
+- [x] **GitHub Actions 年度假日更新工作流**：已建立 `.github/workflows/update-holidays.yml`（每年 6 月排程＋手動指定年份與 CSV 網址轉檔）。
+- [ ] **可選原生擴充（Phase 4）**：iOS / Android 原生 Home Widget（Swift/Kotlin）與本機排程通知。

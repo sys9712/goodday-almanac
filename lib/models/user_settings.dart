@@ -32,6 +32,7 @@ class UserSettings {
   final AlmanacFontScale fontScale;
   final int splashSeconds;
   final bool weekStartsOnMonday;
+  final String selectedCityId;
   final Set<String> enabledFestivalCategories;
 
   UserSettings({
@@ -39,6 +40,7 @@ class UserSettings {
     this.fontScale = AlmanacFontScale.normal,
     this.splashSeconds = defaultSplashSeconds,
     this.weekStartsOnMonday = false,
+    this.selectedCityId = 'taipei',
     Set<String>? enabledFestivalCategories,
   }) : enabledFestivalCategories =
             enabledFestivalCategories ?? defaultEnabledFestivals();
@@ -48,6 +50,7 @@ class UserSettings {
     AlmanacFontScale? fontScale,
     int? splashSeconds,
     bool? weekStartsOnMonday,
+    String? selectedCityId,
     Set<String>? enabledFestivalCategories,
   }) {
     return UserSettings(
@@ -56,6 +59,7 @@ class UserSettings {
       splashSeconds: (splashSeconds ?? this.splashSeconds)
           .clamp(minSplashSeconds, maxSplashSeconds),
       weekStartsOnMonday: weekStartsOnMonday ?? this.weekStartsOnMonday,
+      selectedCityId: selectedCityId ?? this.selectedCityId,
       enabledFestivalCategories:
           enabledFestivalCategories ?? this.enabledFestivalCategories,
     );
@@ -66,6 +70,7 @@ class UserSettings {
         'fontScale': fontScale.name,
         'splashSeconds': splashSeconds.clamp(minSplashSeconds, maxSplashSeconds),
         'weekStartsOnMonday': weekStartsOnMonday,
+        'selectedCityId': selectedCityId,
         'enabledFestivalCategories': enabledFestivalCategories.toList()..sort(),
       };
 
@@ -84,6 +89,7 @@ class UserSettings {
       final cats = rawCats is List
           ? rawCats.whereType<String>().toSet()
           : defaultEnabledFestivals();
+      final city = map['selectedCityId'];
       return UserSettings(
         themeId: AlmanacThemeId.values.firstWhere(
           (e) => e.name == map['themeId'],
@@ -95,6 +101,7 @@ class UserSettings {
         ),
         splashSeconds: splash,
         weekStartsOnMonday: map['weekStartsOnMonday'] == true,
+        selectedCityId: city is String && city.isNotEmpty ? city : 'taipei',
         enabledFestivalCategories: cats,
       );
     } catch (_) {

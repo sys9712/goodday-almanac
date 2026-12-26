@@ -1134,6 +1134,7 @@ class _HomePageState extends State<HomePage> {
                         selectedDay: _almanac,
                         settings: widget.settings,
                         onJumpToDate: (date) => _selectDate(date),
+                        onSettingsChanged: widget.onSettingsChanged,
                       )
                     : _buildCalendarTab(),
           ),

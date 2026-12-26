@@ -1,0 +1,33 @@
+name: Update Taiwan DGPA Holidays
+
+on:
+  schedule:
+    # 每年 6 月 15 日 UTC 02:00（人事行政總處通常於 5–6 月公告隔年日曆）
+    - cron: "0 2 15 6 *"
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "要更新的西元年份（例：2027）"
+        required: true
+        type: string
+      csv_url:
+        description: "人事行政總處 CSV 下載網址"
+        required: true
+        type: string
+
+jobs:
+  update_tw_holidays:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.0"
+          cache: true
+      - name: Convert CSV when URL is provided
+        if: ${{ inputs.csv_url != '' && inputs.year != '' }}
+        run: |
+          curl -fsSL "${{ inputs.csv_url }}" -o /tmp/dgpa.csv
+          dart run tools/convert_dgpa_holidays.dart /tmp/dgpa.csv "${{ inputs.year }}" "assets/data/holidays/tw_${{ inputs.year }}.json"
+          git status --short

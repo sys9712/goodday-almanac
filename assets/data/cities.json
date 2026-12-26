@@ -1,0 +1,13 @@
+[
+  { "id": "taipei", "name": "台北", "region": "TW", "lat": 25.0330, "lng": 121.5654, "utcOffset": 8.0 },
+  { "id": "taichung", "name": "台中", "region": "TW", "lat": 24.1477, "lng": 120.6736, "utcOffset": 8.0 },
+  { "id": "tainan", "name": "台南", "region": "TW", "lat": 22.9999, "lng": 120.2269, "utcOffset": 8.0 },
+  { "id": "kaohsiung", "name": "高雄", "region": "TW", "lat": 22.6273, "lng": 120.3014, "utcOffset": 8.0 },
+  { "id": "hualien", "name": "花蓮", "region": "TW", "lat": 23.9872, "lng": 121.6016, "utcOffset": 8.0 },
+  { "id": "hongkong", "name": "香港", "region": "HK", "lat": 22.3193, "lng": 114.1694, "utcOffset": 8.0 },
+  { "id": "macau", "name": "澳門", "region": "HK", "lat": 22.1987, "lng": 113.5439, "utcOffset": 8.0 },
+  { "id": "singapore", "name": "新加坡", "region": "SG", "lat": 1.3521, "lng": 103.8198, "utcOffset": 8.0 },
+  { "id": "kuala_lumpur", "name": "吉隆坡", "region": "MY", "lat": 3.1390, "lng": 101.6869, "utcOffset": 8.0 },
+  { "id": "shanghai", "name": "上海", "region": "CN", "lat": 31.2304, "lng": 121.4737, "utcOffset": 8.0 },
+  { "id": "beijing", "name": "北京", "region": "CN", "lat": 39.9042, "lng": 116.4074, "utcOffset": 8.0 }
+]
