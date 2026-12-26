@@ -1,15 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
-/// 好日（GoodDay Almanac）八套主題識別碼（全部四個中文字）
+/// 好日（GoodDay Almanac）十二套主題識別碼（8 套亮色 + 4 套暗色，全部四個中文字）
 enum AlmanacThemeId {
+  // 8 套亮色主題
   paper,
-  dark,
   glass,
   highContrast,
   celadon,
   warmGold,
   sakura,
   forest,
+  wisteria,
+  // 4 套暗色主題（在主題列排成最下方一列）
+  dark,
+  darkInk,
+  darkAmber,
+  darkPlum,
 }
 
 /// 全域去 Material 化設計變數（Design Tokens）與 UI/UX Pro Max 字體層級
@@ -17,6 +23,7 @@ enum AlmanacThemeId {
 class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   final AlmanacThemeId id;
   final String displayName;
+  final bool isDark;
   final Color background;
   final Color surface;
   final Color border;
@@ -35,6 +42,7 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   const AlmanacTheme({
     required this.id,
     required this.displayName,
+    required this.isDark,
     required this.background,
     required this.surface,
     required this.border,
@@ -51,9 +59,30 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     required this.enableBlurSurface,
   });
 
+  static const List<AlmanacThemeId> lightIds = [
+    AlmanacThemeId.paper,
+    AlmanacThemeId.glass,
+    AlmanacThemeId.highContrast,
+    AlmanacThemeId.celadon,
+    AlmanacThemeId.warmGold,
+    AlmanacThemeId.sakura,
+    AlmanacThemeId.forest,
+    AlmanacThemeId.wisteria,
+  ];
+
+  static const List<AlmanacThemeId> darkIds = [
+    AlmanacThemeId.dark,
+    AlmanacThemeId.darkInk,
+    AlmanacThemeId.darkAmber,
+    AlmanacThemeId.darkPlum,
+  ];
+
+  // --- 亮色主題（8） ---
+
   static const paper = AlmanacTheme(
     id: AlmanacThemeId.paper,
     displayName: '宣紙極簡',
+    isDark: false,
     background: Color(0xFFF8F5EE),
     surface: Color(0xFFFDFBF7),
     border: Color(0xFFE2DDD2),
@@ -70,29 +99,11 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     enableBlurSurface: false,
   );
 
-  static const dark = AlmanacTheme(
-    id: AlmanacThemeId.dark,
-    displayName: '黛藍墨夜',
-    background: Color(0xFF151922),
-    surface: Color(0xFF1E2430),
-    border: Color(0xFF30394A),
-    textPrimary: Color(0xFFECE7DD),
-    textSecondary: Color(0xFFA7B0C0),
-    accent: Color(0xFFD16A63),
-    yiColor: Color(0xFF7BB8A4),
-    yiBg: Color(0xFF1E332D),
-    jiColor: Color(0xFFE07A73),
-    jiBg: Color(0xFF382325),
-    borderWidth: 0.8,
-    cardRadius: 12.0,
-    enablePaperTexture: false,
-    enableBlurSurface: false,
-  );
-
   /// 降低透明度至 92.5%（0xEC），搭配清晰細邊框，避免與底層內容混色
   static const glass = AlmanacTheme(
     id: AlmanacThemeId.glass,
     displayName: '雲霧玻璃',
+    isDark: false,
     background: Color(0xFFE4E9F0),
     surface: Color(0xECFFFFFF),
     border: Color(0xFFD4DCE6),
@@ -112,6 +123,7 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   static const highContrast = AlmanacTheme(
     id: AlmanacThemeId.highContrast,
     displayName: '清晰高對',
+    isDark: false,
     background: Color(0xFFFFFFFF),
     surface: Color(0xFFFFFFFF),
     border: Color(0xFF111111),
@@ -131,6 +143,7 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   static const celadon = AlmanacTheme(
     id: AlmanacThemeId.celadon,
     displayName: '青瓷水墨',
+    isDark: false,
     background: Color(0xFFEDF2F0),
     surface: Color(0xFFF7FAF9),
     border: Color(0xFFCBD8D3),
@@ -150,6 +163,7 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   static const warmGold = AlmanacTheme(
     id: AlmanacThemeId.warmGold,
     displayName: '赤金暖韻',
+    isDark: false,
     background: Color(0xFFFAF2E6),
     surface: Color(0xFFFFFAF2),
     border: Color(0xFFE5D2B5),
@@ -169,6 +183,7 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   static const sakura = AlmanacTheme(
     id: AlmanacThemeId.sakura,
     displayName: '櫻粉和風',
+    isDark: false,
     background: Color(0xFFFBF2F3),
     surface: Color(0xFFFFFAFB),
     border: Color(0xFFEAD4D7),
@@ -188,6 +203,7 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   static const forest = AlmanacTheme(
     id: AlmanacThemeId.forest,
     displayName: '松煙竹韻',
+    isDark: false,
     background: Color(0xFFEFEFE9),
     surface: Color(0xFFF8F8F4),
     border: Color(0xFFD2D5C7),
@@ -204,16 +220,122 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     enableBlurSurface: false,
   );
 
+  static const wisteria = AlmanacTheme(
+    id: AlmanacThemeId.wisteria,
+    displayName: '紫藤霧韻',
+    isDark: false,
+    background: Color(0xFFF4F1F8),
+    surface: Color(0xFFFBF9FD),
+    border: Color(0xFFDDD5E8),
+    textPrimary: Color(0xFF282233),
+    textSecondary: Color(0xFF635A73),
+    accent: Color(0xFF725799),
+    yiColor: Color(0xFF2E6359),
+    yiBg: Color(0xFFE8F2F0),
+    jiColor: Color(0xFFB44C5E),
+    jiBg: Color(0xFFF9EAEE),
+    borderWidth: 0.8,
+    cardRadius: 12.0,
+    enablePaperTexture: false,
+    enableBlurSurface: false,
+  );
+
+  // --- 暗色主題（4） ---
+
+  static const dark = AlmanacTheme(
+    id: AlmanacThemeId.dark,
+    displayName: '黛藍墨夜',
+    isDark: true,
+    background: Color(0xFF151922),
+    surface: Color(0xFF1E2430),
+    border: Color(0xFF30394A),
+    textPrimary: Color(0xFFECE7DD),
+    textSecondary: Color(0xFFA7B0C0),
+    accent: Color(0xFFD16A63),
+    yiColor: Color(0xFF7BB8A4),
+    yiBg: Color(0xFF1E332D),
+    jiColor: Color(0xFFE07A73),
+    jiBg: Color(0xFF382325),
+    borderWidth: 0.8,
+    cardRadius: 12.0,
+    enablePaperTexture: false,
+    enableBlurSurface: false,
+  );
+
+  static const darkInk = AlmanacTheme(
+    id: AlmanacThemeId.darkInk,
+    displayName: '墨玉玄夜',
+    isDark: true,
+    background: Color(0xFF121817),
+    surface: Color(0xFF1A2321),
+    border: Color(0xFF2C3B37),
+    textPrimary: Color(0xFFE7EDE9),
+    textSecondary: Color(0xFF9EB0AA),
+    accent: Color(0xFF66A894),
+    yiColor: Color(0xFF78C2AA),
+    yiBg: Color(0xFF1C332D),
+    jiColor: Color(0xFFE08078),
+    jiBg: Color(0xFF392324),
+    borderWidth: 0.8,
+    cardRadius: 12.0,
+    enablePaperTexture: false,
+    enableBlurSurface: false,
+  );
+
+  static const darkAmber = AlmanacTheme(
+    id: AlmanacThemeId.darkAmber,
+    displayName: '琥珀燭夜',
+    isDark: true,
+    background: Color(0xFF191512),
+    surface: Color(0xFF241E19),
+    border: Color(0xFF3D332A),
+    textPrimary: Color(0xFFF2E8DA),
+    textSecondary: Color(0xFFBBA993),
+    accent: Color(0xFFD89A4E),
+    yiColor: Color(0xFF83B998),
+    yiBg: Color(0xFF203329),
+    jiColor: Color(0xFFE07C6E),
+    jiBg: Color(0xFF3B2421),
+    borderWidth: 0.8,
+    cardRadius: 12.0,
+    enablePaperTexture: false,
+    enableBlurSurface: false,
+  );
+
+  static const darkPlum = AlmanacTheme(
+    id: AlmanacThemeId.darkPlum,
+    displayName: '暮紫宵夜',
+    isDark: true,
+    background: Color(0xFF1A1520),
+    surface: Color(0xFF251E2E),
+    border: Color(0xFF3D314B),
+    textPrimary: Color(0xFFEDE6F2),
+    textSecondary: Color(0xFFB2A3C4),
+    accent: Color(0xFFC97EA3),
+    yiColor: Color(0xFF7BBAA8),
+    yiBg: Color(0xFF1F3330),
+    jiColor: Color(0xFFE38388),
+    jiBg: Color(0xFF3B2229),
+    borderWidth: 0.8,
+    cardRadius: 12.0,
+    enablePaperTexture: false,
+    enableBlurSurface: false,
+  );
+
   static AlmanacTheme byId(AlmanacThemeId id) {
     return switch (id) {
       AlmanacThemeId.paper => paper,
-      AlmanacThemeId.dark => dark,
       AlmanacThemeId.glass => glass,
       AlmanacThemeId.highContrast => highContrast,
       AlmanacThemeId.celadon => celadon,
       AlmanacThemeId.warmGold => warmGold,
       AlmanacThemeId.sakura => sakura,
       AlmanacThemeId.forest => forest,
+      AlmanacThemeId.wisteria => wisteria,
+      AlmanacThemeId.dark => dark,
+      AlmanacThemeId.darkInk => darkInk,
+      AlmanacThemeId.darkAmber => darkAmber,
+      AlmanacThemeId.darkPlum => darkPlum,
     };
   }
 
@@ -222,7 +344,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     const serifFallback = ['Songti TC', 'Noto Serif CJK TC', 'PMingLiU', 'serif'];
     const tabular = [FontFeature.tabularFigures()];
     return TextTheme(
-      // 農曆主日期（Display：襯線質感，大字醒目）
       displaySmall: TextStyle(
         fontSize: 32,
         fontWeight: FontWeight.w700,
@@ -231,7 +352,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
         color: textPrimary,
         fontFamilyFallback: serifFallback,
       ),
-      // App 標題與月曆年月（Title）
       titleMedium: TextStyle(
         fontSize: 17,
         fontWeight: FontWeight.w700,
@@ -240,7 +360,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
         color: textPrimary,
         fontFeatures: tabular,
       ),
-      // 區塊副標、詳細黃曆小標
       titleSmall: TextStyle(
         fontSize: 14,
         fontWeight: FontWeight.w700,
@@ -248,7 +367,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
         height: 1.3,
         color: textPrimary,
       ),
-      // 國曆日期／干支副標
       labelLarge: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w500,
@@ -257,7 +375,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
         color: textSecondary,
         fontFeatures: tabular,
       ),
-      // 印章徽章 / 膠囊標籤
       labelMedium: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w700,
@@ -265,7 +382,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
         height: 1.2,
         color: accent,
       ),
-      // 底部工作列與輔助說明
       labelSmall: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w500,
@@ -274,7 +390,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
         color: textSecondary,
         fontFeatures: tabular,
       ),
-      // 宜／忌白話說明內文
       bodyMedium: TextStyle(
         fontSize: 14.5,
         fontWeight: FontWeight.w400,
@@ -282,7 +397,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
         height: 1.55,
         color: textPrimary,
       ),
-      // 次要清單／提示內文
       bodySmall: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w400,
@@ -294,7 +408,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   }
 
   ThemeData toThemeData() {
-    final isDark = id == AlmanacThemeId.dark;
     return ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme(
@@ -347,6 +460,7 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   AlmanacTheme copyWith({
     AlmanacThemeId? id,
     String? displayName,
+    bool? isDark,
     Color? background,
     Color? surface,
     Color? border,
@@ -365,6 +479,7 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     return AlmanacTheme(
       id: id ?? this.id,
       displayName: displayName ?? this.displayName,
+      isDark: isDark ?? this.isDark,
       background: background ?? this.background,
       surface: surface ?? this.surface,
       border: border ?? this.border,
@@ -388,6 +503,7 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     return AlmanacTheme(
       id: t < 0.5 ? id : other.id,
       displayName: t < 0.5 ? displayName : other.displayName,
+      isDark: t < 0.5 ? isDark : other.isDark,
       background: Color.lerp(background, other.background, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       border: Color.lerp(border, other.border, t)!,

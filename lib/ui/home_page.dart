@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/almanac_engine.dart';
+import '../core/variable_festival_calc.dart';
+import '../data/holiday_repository.dart';
 import '../data/yi_ji_dict.dart';
 import '../models/day_almanac.dart';
 import '../models/user_settings.dart';
@@ -44,7 +46,12 @@ class _HomePageState extends State<HomePage> {
   int _cachedMonthKey = -1;
   List<DayAlmanac> _monthDaysCache = const [];
 
-  int _tabIndex = 0; // 0: 萬年曆, 2: 設定 (1 為「回到今天」快速動作)
+  // 快取國定假日與宗教／民俗節慶（供月曆細線外框與名稱顯示）
+  final Set<int> _loadedHolidayYears = {};
+  final Map<String, HolidayItem> _holidaysByDate = {};
+  List<FestivalItem> _festivals = const [];
+
+  int _tabIndex = 0; // 0: 萬年曆, 1: 回到今天, 2: 工具, 3: 設定
   bool _showDetails = false;
 
   @override
@@ -57,7 +64,30 @@ class _HomePageState extends State<HomePage> {
     _almanac = _monthDaysCache[_selectedDate.day - 1];
     _scrollController = ScrollController();
     _syncTodayToTray(_almanac);
+    _loadOverlaysForYear(_displayMonth.year);
   }
+
+  Future<void> _loadOverlaysForYear(int year) async {
+    final needFests = _festivals.isEmpty;
+    final needHols = !_loadedHolidayYears.contains(year);
+    if (!needFests && !needHols) return;
+
+    final fests = needFests ? await HolidayRepository.loadFestivals() : _festivals;
+    final hols = needHols ? await HolidayRepository.loadHolidays('TW', year) : const <HolidayItem>[];
+    if (!mounted) return;
+    setState(() {
+      _festivals = fests;
+      if (needHols) {
+        _loadedHolidayYears.add(year);
+        for (final h in hols) {
+          _holidaysByDate[h.date] = h;
+        }
+      }
+    });
+  }
+
+  String _dateKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   @override
   void dispose() {
@@ -90,6 +120,7 @@ class _HomePageState extends State<HomePage> {
     try {
       HapticFeedback.lightImpact();
       final targetMonth = DateTime(date.year, date.month, 1);
+      if (syncMonth) _loadOverlaysForYear(targetMonth.year);
       final day = syncMonth
           ? (() {
               _ensureMonthCache(targetMonth);
@@ -117,6 +148,7 @@ class _HomePageState extends State<HomePage> {
     }
     HapticFeedback.lightImpact();
     _ensureMonthCache(nextMonth);
+    _loadOverlaysForYear(nextMonth.year);
     setState(() => _displayMonth = nextMonth);
   }
 
@@ -468,19 +500,13 @@ class _HomePageState extends State<HomePage> {
               _YiJiRow(
                 isYi: true,
                 terms: h.yi,
-                onTapTerm: (term) {
-                  Navigator.pop(ctx);
-                  _openTermSheet(term, true);
-                },
+                onTapTerm: (term) => _openTermSheet(term, true),
               ),
               const SizedBox(height: 12),
               _YiJiRow(
                 isYi: false,
                 terms: h.ji,
-                onTapTerm: (term) {
-                  Navigator.pop(ctx);
-                  _openTermSheet(term, false);
-                },
+                onTapTerm: (term) => _openTermSheet(term, false),
               ),
             ],
           ),
@@ -616,16 +642,62 @@ class _HomePageState extends State<HomePage> {
                   final isTerm = info.solarTerm != null;
                   final isFirstOrFifteenth =
                       info.lunarDay == 1 || info.lunarDay == 15;
-                  final subLabel = info.solarTerm ??
-                      (info.lunarDay == 1
-                          ? info.lunarDateText.substring(
-                              0,
-                              info.lunarDateText.indexOf('月') + 1,
-                            )
-                          : info.lunarDateText.substring(
-                              info.lunarDateText.indexOf('月') + 1,
-                            ));
-                  final hasAccentSub = isTerm || isFirstOrFifteenth;
+                  final holiday = _holidaysByDate[_dateKey(date)];
+                  final isNationalHoliday = holiday != null && holiday.isOffDay;
+                  final isMakeupWork =
+                      holiday != null && holiday.type == 'makeup_work';
+                  final matchedFestivals = VariableFestivalCalc.matchDate(
+                    date,
+                    _festivals,
+                    widget.settings.enabledFestivalCategories,
+                  );
+                  final hasOtherFestival = matchedFestivals.isNotEmpty;
+
+                  String shortHolidayName(String raw) {
+                    final cleaned = raw.replaceAll('（', '').replaceAll('）', '');
+                    return cleaned.length > 4 ? cleaned.substring(0, 4) : cleaned;
+                  }
+
+                  final subLabel = isNationalHoliday
+                      ? shortHolidayName(holiday.name)
+                      : isMakeupWork
+                          ? '補班'
+                          : info.solarTerm ??
+                              (info.lunarDay == 1
+                                  ? info.lunarDateText.substring(
+                                      0,
+                                      info.lunarDateText.indexOf('月') + 1,
+                                    )
+                                  : info.lunarDateText.substring(
+                                      info.lunarDateText.indexOf('月') + 1,
+                                    ));
+                  final hasAccentSub =
+                      isNationalHoliday || isTerm || isFirstOrFifteenth;
+                  final Color subColor = isSelected
+                      ? Colors.white.withValues(alpha: 0.94)
+                      : isToday
+                          ? t.yiColor
+                          : isNationalHoliday
+                              ? t.accent
+                              : hasOtherFestival && !isTerm
+                                  ? t.yiColor
+                                  : hasAccentSub
+                                      ? t.accent
+                                      : t.textSecondary;
+                  final Border? cellBorder = isSelected
+                      ? null
+                      : isToday
+                          ? Border.all(color: t.accent, width: 1.4)
+                          : isNationalHoliday
+                              ? Border.all(color: t.accent, width: 0.9)
+                              : isMakeupWork
+                                  ? Border.all(
+                                      color: t.jiColor.withValues(alpha: 0.65),
+                                      width: 0.9,
+                                    )
+                                  : hasOtherFestival
+                                      ? Border.all(color: t.yiColor, width: 0.9)
+                                      : null;
                   final dotColor = isTerm
                       ? t.yiColor
                       : isFirstOrFifteenth
@@ -636,7 +708,8 @@ class _HomePageState extends State<HomePage> {
                     child: Semantics(
                       button: true,
                       selected: isSelected,
-                      label: '${info.solarDateText} ${info.lunarDateText}',
+                      label:
+                          '${info.solarDateText} ${info.lunarDateText}${isNationalHoliday ? ' ${holiday.name}' : ''}',
                       child: InkWell(
                         borderRadius: BorderRadius.circular(8),
                         onTap: () => _selectDate(date, syncMonth: false),
@@ -646,9 +719,7 @@ class _HomePageState extends State<HomePage> {
                           decoration: BoxDecoration(
                             color: isSelected ? t.accent : Colors.transparent,
                             borderRadius: BorderRadius.circular(8),
-                            border: isToday && !isSelected
-                                ? Border.all(color: t.accent, width: 1.2)
-                                : null,
+                            border: cellBorder,
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -662,7 +733,7 @@ class _HomePageState extends State<HomePage> {
                                       : FontWeight.w500,
                                   color: isSelected
                                       ? Colors.white
-                                      : isWeekend
+                                      : isWeekend || isNationalHoliday
                                           ? t.accent
                                           : t.textPrimary,
                                   fontFeatures: const [
@@ -677,14 +748,11 @@ class _HomePageState extends State<HomePage> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 10,
-                                  fontWeight: hasAccentSub
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                  color: isSelected
-                                      ? Colors.white.withValues(alpha: 0.92)
-                                      : hasAccentSub
-                                          ? t.accent
-                                          : t.textSecondary,
+                                  fontWeight:
+                                      (isToday || hasAccentSub || hasOtherFestival)
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
+                                  color: subColor,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -783,6 +851,17 @@ class _HomePageState extends State<HomePage> {
   Widget _buildCalendarTab() {
     final t = context.almanacTheme;
     final d = _almanac;
+    final now = DateTime.now();
+    final isSelectedToday = d.solarDate.year == now.year &&
+        d.solarDate.month == now.month &&
+        d.solarDate.day == now.day;
+    final selectedHoliday = _holidaysByDate[_dateKey(d.solarDate)];
+    final selectedFestivals = VariableFestivalCalc.matchDate(
+      d.solarDate,
+      _festivals,
+      widget.settings.enabledFestivalCategories,
+    );
+
     return ListView(
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
@@ -800,14 +879,43 @@ class _HomePageState extends State<HomePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${d.solarDateText} · ${d.weekdayText}',
-                          style: Theme.of(context).textTheme.labelLarge,
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${d.solarDateText} · ${d.weekdayText}',
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
+                            if (isSelectedToday) ...[
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 1,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: t.yiBg,
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: t.yiColor, width: 0.7),
+                                ),
+                                child: Text(
+                                  '今天',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: t.yiColor,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                         const SizedBox(height: 4),
                         Text(
                           d.lunarDateText,
-                          style: Theme.of(context).textTheme.displaySmall,
+                          style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                                color: isSelectedToday ? t.yiColor : t.textPrimary,
+                              ),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -838,6 +946,14 @@ class _HomePageState extends State<HomePage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
+                  if (selectedHoliday != null)
+                    _MetaPill(
+                      label: selectedHoliday.isOffDay ? '國定假日' : '補班',
+                      value: selectedHoliday.name,
+                    ),
+                  ...selectedFestivals.map(
+                    (f) => _MetaPill(label: f.category.label, value: f.name),
+                  ),
                   _MetaPill(label: '沖煞', value: d.chongSha),
                   _MetaPill(label: '節氣', value: d.nextSolarTermHint),
                   _MetaPill(label: '月相', value: d.moonPhase),

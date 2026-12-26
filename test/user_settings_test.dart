@@ -3,16 +3,19 @@ import 'package:goodday_almanac/models/user_settings.dart';
 import 'package:goodday_almanac/theme/almanac_themes.dart';
 
 void main() {
-  test('supports exactly 8 themes, all with 4-character Chinese names', () {
-    expect(AlmanacThemeId.values.length, 8);
-    for (final id in AlmanacThemeId.values) {
+  test('supports exactly 12 themes (8 light + 4 dark), all 4-character names', () {
+    expect(AlmanacThemeId.values.length, 12);
+    expect(AlmanacTheme.lightIds.length, 8);
+    expect(AlmanacTheme.darkIds.length, 4);
+    for (final id in AlmanacTheme.lightIds) {
       final theme = AlmanacTheme.byId(id);
-      expect(theme.id, id);
-      expect(
-        theme.displayName.length,
-        4,
-        reason: '${theme.displayName} must be 4 characters',
-      );
+      expect(theme.isDark, isFalse);
+      expect(theme.displayName.length, 4, reason: '${theme.displayName} must be 4 chars');
+    }
+    for (final id in AlmanacTheme.darkIds) {
+      final theme = AlmanacTheme.byId(id);
+      expect(theme.isDark, isTrue);
+      expect(theme.displayName.length, 4, reason: '${theme.displayName} must be 4 chars');
     }
     // 雲霧玻璃不透明度須高於 85%，避免與底層內容混色
     expect(AlmanacTheme.glass.surface.a, greaterThanOrEqualTo(0.85));

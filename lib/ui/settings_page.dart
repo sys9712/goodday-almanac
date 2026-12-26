@@ -42,12 +42,12 @@ class SettingsPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('主題（八種任選）', style: tt.titleSmall),
+              Text('主題（十二種任選）', style: tt.titleSmall),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: AlmanacThemeId.values.map((id) {
+                children: AlmanacTheme.lightIds.map((id) {
                   final theme = AlmanacTheme.byId(id);
                   final selected = settings.themeId == id;
                   return _SettingChip(
@@ -59,6 +59,79 @@ class SettingsPage extends StatelessWidget {
                     ),
                   );
                 }).toList(),
+              ),
+              const SizedBox(height: 12),
+              Divider(color: t.border, thickness: t.borderWidth),
+              const SizedBox(height: 10),
+              Text('暗色主題', style: tt.bodySmall),
+              const SizedBox(height: 8),
+              Row(
+                children: List.generate(AlmanacTheme.darkIds.length, (i) {
+                  final id = AlmanacTheme.darkIds[i];
+                  final theme = AlmanacTheme.byId(id);
+                  final selected = settings.themeId == id;
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        left: i == 0 ? 0 : 4,
+                        right: i == AlmanacTheme.darkIds.length - 1 ? 0 : 4,
+                      ),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: () => onSettingsChanged(
+                          settings.copyWith(themeId: id),
+                        ),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 40),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 8,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: selected ? t.accent : theme.background,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: selected ? t.accent : theme.border,
+                              width: selected ? 1.4 : 0.8,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: selected ? Colors.white : theme.accent,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  theme.displayName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: selected
+                                        ? Colors.white
+                                        : theme.textPrimary,
+                                    fontSize: 12,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
               ),
             ],
           ),
