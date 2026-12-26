@@ -223,6 +223,119 @@ class SettingsPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text('語系設定', style: tt.titleSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: const [
+                  ('zh_TW', '繁體中文（預設）'),
+                  ('zh_CN', '简体中文'),
+                  ('auto', '跟隨系統'),
+                ].map((pair) {
+                  return _SettingChip(
+                    label: pair.$2,
+                    selected: settings.localeMode == pair.$1,
+                    onTap: () => onSettingsChanged(
+                      settings.copyWith(localeMode: pair.$1),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _sectionCard(
+          context,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('假日主要區域', style: tt.titleSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: UserSettings.supportedRegions.map((r) {
+                  return _SettingChip(
+                    label: UserSettings.regionLabels[r] ?? r,
+                    selected: settings.primaryRegion == r,
+                    onTap: () => onSettingsChanged(
+                      settings.copyWith(primaryRegion: r),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 12),
+              Text('附加顯示區域（可多選）', style: tt.bodySmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: UserSettings.supportedRegions
+                    .where((r) => r != settings.primaryRegion)
+                    .map((r) {
+                  final on = settings.additionalRegions.contains(r);
+                  return _SettingChip(
+                    label: UserSettings.regionLabels[r] ?? r,
+                    selected: on,
+                    onTap: () {
+                      final next = Set<String>.from(settings.additionalRegions);
+                      if (on) {
+                        next.remove(r);
+                      } else {
+                        next.add(r);
+                      }
+                      onSettingsChanged(
+                        settings.copyWith(additionalRegions: next),
+                      );
+                    },
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _sectionCard(
+          context,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('日曆子分類開關', style: tt.titleSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: SystemCategory.values.map((cat) {
+                  final on = settings.enabledSystemCategories.contains(cat.key);
+                  return _SettingChip(
+                    label: cat.label,
+                    selected: on,
+                    onTap: () {
+                      final next =
+                          Set<String>.from(settings.enabledSystemCategories);
+                      if (on) {
+                        next.remove(cat.key);
+                      } else {
+                        next.add(cat.key);
+                      }
+                      onSettingsChanged(
+                        settings.copyWith(enabledSystemCategories: next),
+                      );
+                    },
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _sectionCard(
+          context,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Row(
                 children: [
                   Expanded(child: Text('節慶與信仰顯示', style: tt.titleSmall)),

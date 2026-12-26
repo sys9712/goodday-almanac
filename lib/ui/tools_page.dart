@@ -18,9 +18,10 @@ import '../data/holiday_repository.dart';
 import '../models/day_almanac.dart';
 import '../models/user_settings.dart';
 import '../theme/almanac_themes.dart';
+import '../utils/file_download.dart';
 import 'share_card_modal.dart';
 
-/// Phase 2 & 3 工具中心：萬能搜尋、吉日查詢、連假攻略、拜拜齋期、自訂手帳、戶外節奏、年代換算、美圖分享卡、倒數與落款
+/// Phase 2 & 3 工具中心：萬能搜尋、吉日查詢、連假攻略、拜拜齋期、自訂手帳、農曆生日 .ics、戶外節奏、年代換算、美圖分享卡、倒數與落款
 class ToolsPage extends StatefulWidget {
   final DayAlmanac selectedDay;
   final UserSettings settings;
@@ -45,6 +46,7 @@ class _ToolsPageState extends State<ToolsPage> {
   List<CityCoord> _cities = const [CityCoord.taipei];
   Set<String> _holidays2026 = const {};
   Set<String> _holidays2027 = const {};
+  String _loadedRegion = 'TW';
   CustomFestivalData _customData = const CustomFestivalData();
   List<QuickSearchResult> _searchHits = const [];
 
@@ -55,15 +57,24 @@ class _ToolsPageState extends State<ToolsPage> {
   }
 
   @override
+  void didUpdateWidget(covariant ToolsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.settings.primaryRegion != widget.settings.primaryRegion) {
+      _loadData();
+    }
+  }
+
+  @override
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _loadData() async {
+    final region = widget.settings.primaryRegion;
     final fests = await HolidayRepository.loadFestivals();
-    final h26 = await HolidayRepository.offDaySet('TW', 2026);
-    final h27 = await HolidayRepository.offDaySet('TW', 2027);
+    final h26 = await HolidayRepository.offDaySet(region, 2026);
+    final h27 = await HolidayRepository.offDaySet(region, 2027);
     final custom = await CustomFestivalStore.load();
     List<CityCoord> cities = const [CityCoord.taipei];
     try {
@@ -74,12 +85,49 @@ class _ToolsPageState extends State<ToolsPage> {
     } catch (_) {}
     if (!mounted) return;
     setState(() {
+      _loadedRegion = region;
       _festivals = fests;
       _cities = cities;
       _holidays2026 = h26;
       _holidays2027 = h27;
       _customData = custom;
     });
+  }
+
+  Future<void> _deliverTextFile(
+    String filename,
+    String content,
+    String mimeType,
+    String fallbackMsg,
+  ) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final downloaded = downloadTextFile(
+      filename: filename,
+      content: content,
+      mimeType: mimeType,
+    );
+    if (downloaded) {
+      messenger.showSnackBar(SnackBar(content: Text('已開始下載 $filename')));
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: content));
+    messenger.showSnackBar(SnackBar(content: Text(fallbackMsg)));
+  }
+
+  Future<void> _openGoogleCalendar(String title, DateTime date, String details) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final url = IcsExporter.googleCalendarUrl(
+      title: title,
+      date: date,
+      details: details,
+    ).toString();
+    final opened = openExternalUrl(url);
+    if (!opened) {
+      await Clipboard.setData(ClipboardData(text: url));
+      messenger.showSnackBar(
+        const SnackBar(content: Text('已複製 Google 日曆連結，貼到瀏覽器即可新增')),
+      );
+    }
   }
 
   void _runSearch(String q) {
@@ -251,12 +299,26 @@ class _ToolsPageState extends State<ToolsPage> {
                       contentPadding: EdgeInsets.zero,
                       title: Text('${d.solarDateText}（${d.weekdayText}）'),
                       subtitle: Text('農曆${d.lunarDateText} · ${d.chongSha}'),
-                      trailing: TextButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          widget.onJumpToDate(d.solarDate);
-                        },
-                        child: const Text('查看'),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: '加入 Google 日曆',
+                            icon: const Icon(Icons.event_outlined, size: 18),
+                            onPressed: () => _openGoogleCalendar(
+                              '${query.event}吉日',
+                              d.solarDate,
+                              '農曆${d.lunarDateText}｜${d.chongSha}',
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.pop(ctx);
+                              widget.onJumpToDate(d.solarDate);
+                            },
+                            child: const Text('查看'),
+                          ),
+                        ],
                       ),
                     )),
               ],
@@ -294,7 +356,7 @@ class _ToolsPageState extends State<ToolsPage> {
                   children: [
                     Expanded(
                       child: Text(
-                        '連假請假攻略（TW）',
+                        '連假請假攻略（${UserSettings.regionLabels[_loadedRegion] ?? _loadedRegion}）',
                         style: Theme.of(ctx).textTheme.titleMedium,
                       ),
                     ),
@@ -414,14 +476,15 @@ class _ToolsPageState extends State<ToolsPage> {
                               .toList(),
                           calendarName: '看好日齋期與拜拜',
                         );
-                        await Clipboard.setData(ClipboardData(text: ics));
-                        if (!mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('已複製 .ics 內容（可存為 .ics 匯入行事曆）')),
+                        await _deliverTextFile(
+                          'goodday-fasting-$year.ics',
+                          ics,
+                          'text/calendar;charset=utf-8',
+                          '已複製 .ics 內容（存為 .ics 檔即可匯入行事曆）',
                         );
                       },
                       icon: const Icon(Icons.event_available_outlined, size: 16),
-                      label: const Text('複製 .ics'),
+                      label: const Text('匯出 .ics'),
                     ),
                   ],
                 ),
@@ -447,13 +510,257 @@ class _ToolsPageState extends State<ToolsPage> {
     );
   }
 
+  Future<void> _openImportJsonDialog(BuildContext parentCtx, VoidCallback refresh) async {
+    final t = context.almanacTheme;
+    final inputCtrl = TextEditingController();
+    ImportPreview? preview;
+    var strategy = ImportMergeStrategy.addOnly;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dCtx) => StatefulBuilder(
+        builder: (dCtx, setD) => AlertDialog(
+          backgroundColor: t.surface,
+          title: const Text('匯入自訂節日 JSON'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: inputCtrl,
+                  maxLines: 5,
+                  decoration: const InputDecoration(
+                    hintText: '貼上看好日匯出的 JSON 內容…',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () {
+                    setD(() {
+                      preview = CustomFestivalStore.validateImport(
+                        inputCtrl.text,
+                        _customData,
+                      );
+                    });
+                  },
+                  child: const Text('驗證並預覽'),
+                ),
+                if (preview != null) ...[
+                  const SizedBox(height: 8),
+                  if (!preview!.valid)
+                    Text(
+                      preview!.error ?? '格式錯誤',
+                      style: TextStyle(color: t.jiColor, fontSize: 12),
+                    )
+                  else ...[
+                    Text(
+                      '可匯入：新增分類 ${preview!.newCategories}、新增日期 ${preview!.newDates}、ID 衝突 ${preview!.conflicts}',
+                      style: TextStyle(color: t.yiColor, fontSize: 12),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<ImportMergeStrategy>(
+                      initialValue: strategy,
+                      decoration: const InputDecoration(
+                        labelText: '衝突合併策略',
+                        isDense: true,
+                        border: OutlineInputBorder(),
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: ImportMergeStrategy.addOnly,
+                          child: Text('僅新增（保留既有）'),
+                        ),
+                        DropdownMenuItem(
+                          value: ImportMergeStrategy.overwrite,
+                          child: Text('合併覆蓋（依 ID 更新）'),
+                        ),
+                        DropdownMenuItem(
+                          value: ImportMergeStrategy.skipDuplicates,
+                          child: Text('忽略重複'),
+                        ),
+                      ],
+                      onChanged: (v) {
+                        if (v != null) setD(() => strategy = v);
+                      },
+                    ),
+                  ],
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dCtx),
+              child: const Text('取消'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: t.accent,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: (preview?.valid == true && preview?.parsed != null)
+                  ? () async {
+                      final merged = CustomFestivalStore.merge(
+                        _customData,
+                        preview!.parsed!,
+                        strategy,
+                      );
+                      await CustomFestivalStore.save(merged);
+                      if (!mounted) return;
+                      setState(() => _customData = merged);
+                      refresh();
+                      if (dCtx.mounted) Navigator.pop(dCtx);
+                    }
+                  : null,
+              child: const Text('確認匯入'),
+            ),
+          ],
+        ),
+      ),
+    );
+    inputCtrl.dispose();
+  }
+
+  Future<void> _openLunarIcsModal() async {
+    final t = context.almanacTheme;
+    final titleCtrl = TextEditingController(text: '農曆生日提醒');
+    var month = widget.selectedDay.lunarMonth;
+    var day = widget.selectedDay.lunarDay;
+    var isLeap = false;
+    var years = 10;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: t.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(t.cardRadius)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) {
+          final startYear = DateTime.now().year;
+          final previewEvents = IcsExporter.expandLunarYears(
+            title: titleCtrl.text.trim().isEmpty ? '農曆提醒' : titleCtrl.text.trim(),
+            lunarMonth: month,
+            lunarDay: day,
+            startYear: startYear,
+            years: years,
+            isLeapMonth: isLeap,
+          );
+          return DraggableScrollableSheet(
+            expand: false,
+            initialChildSize: 0.78,
+            builder: (ctx, sc) => ListView(
+              controller: sc,
+              padding: EdgeInsets.fromLTRB(
+                20,
+                16,
+                20,
+                24 + MediaQuery.viewInsetsOf(ctx).bottom,
+              ),
+              children: [
+                Text('未來 N 年農曆轉 .ics 匯出器', style: Theme.of(ctx).textTheme.titleMedium),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: titleCtrl,
+                  decoration: const InputDecoration(
+                    labelText: '事件標題（例：外婆農曆生日／忌日）',
+                    isDense: true,
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (_) => setS(() {}),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    DropdownButton<int>(
+                      value: month,
+                      items: List.generate(12, (i) => i + 1)
+                          .map((m) => DropdownMenuItem(value: m, child: Text('農曆 $m 月')))
+                          .toList(),
+                      onChanged: (v) {
+                        if (v != null) setS(() => month = v);
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                    DropdownButton<int>(
+                      value: day,
+                      items: List.generate(30, (i) => i + 1)
+                          .map((d) => DropdownMenuItem(value: d, child: Text('$d 日')))
+                          .toList(),
+                      onChanged: (v) {
+                        if (v != null) setS(() => day = v);
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                    DropdownButton<int>(
+                      value: years,
+                      items: const [3, 5, 10, 20]
+                          .map((y) => DropdownMenuItem(value: y, child: Text('未來 $y 年')))
+                          .toList(),
+                      onChanged: (v) {
+                        if (v != null) setS(() => years = v);
+                      },
+                    ),
+                  ],
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: const Text('僅比對閏月（若該年無此閏月會自動略過）'),
+                  value: isLeap,
+                  onChanged: (v) => setS(() => isLeap = v ?? false),
+                ),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: t.accent,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: previewEvents.isEmpty
+                      ? null
+                      : () async {
+                          final ics = IcsExporter.buildIcs(
+                            previewEvents,
+                            calendarName: titleCtrl.text.trim(),
+                          );
+                          await _deliverTextFile(
+                            'goodday-lunar-$month-$day.ics',
+                            ics,
+                            'text/calendar;charset=utf-8',
+                            '已複製未來 $years 年 .ics 內容（存成 .ics 檔即可匯入行事曆）',
+                          );
+                        },
+                  icon: const Icon(Icons.download_outlined, size: 18),
+                  label: Text('匯出 ${previewEvents.length} 筆 .ics'),
+                ),
+                const SizedBox(height: 10),
+                ...previewEvents.map((e) => ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('${e.date.year}-${e.date.month.toString().padLeft(2, '0')}-${e.date.day.toString().padLeft(2, '0')}'),
+                      subtitle: Text(e.description.isEmpty ? e.summary : e.description),
+                    )),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    titleCtrl.dispose();
+  }
+
   Future<void> _openCustomModal() async {
     final t = context.almanacTheme;
     final titleCtrl = TextEditingController();
     final noteCtrl = TextEditingController();
+    final catCtrl = TextEditingController();
     var calType = 'lunar';
     var repeat = true;
     var pinned = true;
+    var isLeap = false;
     var month = widget.selectedDay.lunarMonth;
     var day = widget.selectedDay.lunarDay;
 
@@ -467,7 +774,7 @@ class _ToolsPageState extends State<ToolsPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => DraggableScrollableSheet(
           expand: false,
-          initialChildSize: 0.82,
+          initialChildSize: 0.85,
           builder: (ctx, sc) => ListView(
             controller: sc,
             padding: EdgeInsets.fromLTRB(
@@ -553,58 +860,136 @@ class _ToolsPageState extends State<ToolsPage> {
                   ),
                 ],
               ),
+              if (calType == 'lunar')
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: const Text('農曆閏月'),
+                  value: isLeap,
+                  onChanged: (v) => setS(() => isLeap = v ?? false),
+                ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: t.accent,
+                      foregroundColor: Colors.white,
+                    ),
+                    onPressed: () async {
+                      final title = titleCtrl.text.trim();
+                      if (title.isEmpty) return;
+                      final entry = CustomFestivalEntry(
+                        id: 'evt-${DateTime.now().microsecondsSinceEpoch}',
+                        categoryId: repeat ? 'cat-family' : 'cat-memo',
+                        title: title,
+                        calendarType: calType,
+                        year: repeat ? null : widget.selectedDay.solarDate.year,
+                        month: month,
+                        day: day,
+                        repeatYearly: repeat,
+                        isLeapMonth: calType == 'lunar' && isLeap,
+                        pinned: pinned,
+                        note: noteCtrl.text.trim(),
+                      );
+                      final updated = CustomFestivalData(
+                        categories: _customData.categories,
+                        dates: [..._customData.dates, entry],
+                      );
+                      await CustomFestivalStore.save(updated);
+                      if (!mounted) return;
+                      setState(() => _customData = updated);
+                      setS(() {
+                        titleCtrl.clear();
+                        noteCtrl.clear();
+                      });
+                    },
+                    child: const Text('新增紀錄'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => _deliverTextFile(
+                      'goodday-custom-festivals.json',
+                      CustomFestivalStore.exportJson(_customData),
+                      'application/json;charset=utf-8',
+                      '已複製自訂資料 JSON（可備份或分享）',
+                    ),
+                    child: const Text('匯出 JSON'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => _openImportJsonDialog(ctx, () => setS(() {})),
+                    child: const Text('匯入 JSON'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: t.accent,
-                        foregroundColor: Colors.white,
+                    child: TextField(
+                      controller: catCtrl,
+                      decoration: const InputDecoration(
+                        labelText: '新增自訂類別',
+                        isDense: true,
+                        border: OutlineInputBorder(),
                       ),
-                      onPressed: () async {
-                        final title = titleCtrl.text.trim();
-                        if (title.isEmpty) return;
-                        final entry = CustomFestivalEntry(
-                          id: 'evt-${DateTime.now().microsecondsSinceEpoch}',
-                          categoryId: repeat ? 'cat-family' : 'cat-memo',
-                          title: title,
-                          calendarType: calType,
-                          year: repeat ? null : widget.selectedDay.solarDate.year,
-                          month: month,
-                          day: day,
-                          repeatYearly: repeat,
-                          pinned: pinned,
-                          note: noteCtrl.text.trim(),
-                        );
-                        final updated = CustomFestivalData(
-                          categories: _customData.categories,
-                          dates: [..._customData.dates, entry],
-                        );
-                        await CustomFestivalStore.save(updated);
-                        if (!mounted) return;
-                        setState(() => _customData = updated);
-                        setS(() {
-                          titleCtrl.clear();
-                          noteCtrl.clear();
-                        });
-                      },
-                      child: const Text('新增紀錄'),
                     ),
                   ),
                   const SizedBox(width: 8),
                   OutlinedButton(
                     onPressed: () async {
-                      await Clipboard.setData(
-                        ClipboardData(text: CustomFestivalStore.exportJson(_customData)),
+                      final name = catCtrl.text.trim();
+                      if (name.isEmpty) return;
+                      final cat = CustomCategory(
+                        id: 'cat-${DateTime.now().microsecondsSinceEpoch}',
+                        name: name,
+                        colorToken: 'accent',
+                        updatedAt: DateTime.now().toIso8601String(),
                       );
+                      final updated = CustomFestivalData(
+                        categories: [..._customData.categories, cat],
+                        dates: _customData.dates,
+                      );
+                      await CustomFestivalStore.save(updated);
                       if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('已複製自訂資料 JSON（可備份或分享）')),
-                      );
+                      setState(() => _customData = updated);
+                      setS(() => catCtrl.clear());
                     },
-                    child: const Text('匯出 JSON'),
+                    child: const Text('加入類別'),
                   ),
                 ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: _customData.categories.map((cat) {
+                  return FilterChip(
+                    label: Text(cat.name),
+                    selected: cat.visible,
+                    onSelected: (val) async {
+                      final updatedCats = _customData.categories
+                          .map((c) => c.id == cat.id
+                              ? CustomCategory(
+                                  id: c.id,
+                                  name: c.name,
+                                  colorToken: c.colorToken,
+                                  visible: val,
+                                  updatedAt: DateTime.now().toIso8601String(),
+                                )
+                              : c)
+                          .toList();
+                      final updated = CustomFestivalData(
+                        categories: updatedCats,
+                        dates: _customData.dates,
+                      );
+                      await CustomFestivalStore.save(updated);
+                      if (!mounted) return;
+                      setState(() => _customData = updated);
+                      setS(() {});
+                    },
+                  );
+                }).toList(),
               ),
               const SizedBox(height: 12),
               Text('已儲存 ${_customData.dates.length} 筆', style: Theme.of(ctx).textTheme.titleSmall),
@@ -613,7 +998,7 @@ class _ToolsPageState extends State<ToolsPage> {
                     contentPadding: EdgeInsets.zero,
                     title: Text('${item.pinned ? '📌 ' : ''}${item.title}'),
                     subtitle: Text(
-                      '${item.calendarType == 'lunar' ? '農曆' : '國曆'} ${item.month}/${item.day}'
+                      '${item.calendarType == 'lunar' ? (item.isLeapMonth ? '農曆閏' : '農曆') : '國曆'} ${item.month}/${item.day}'
                       '${item.note.isNotEmpty ? ' · ${item.note}' : ''}',
                     ),
                     trailing: IconButton(
@@ -636,6 +1021,9 @@ class _ToolsPageState extends State<ToolsPage> {
         ),
       ),
     );
+    titleCtrl.dispose();
+    noteCtrl.dispose();
+    catCtrl.dispose();
   }
 
   Future<void> _openSunModal() async {
@@ -902,11 +1290,26 @@ class _ToolsPageState extends State<ToolsPage> {
           ],
         ),
         const SizedBox(height: 10),
-        _QuickTile(
-          icon: Icons.style_outlined,
-          title: 'IG／LINE 美圖分享卡',
-          subtitle: '9:16 限動／1:1 方圖・即時切換風格與渲染 PNG',
-          onTap: () => showShareCardModal(context, widget.selectedDay),
+        Row(
+          children: [
+            Expanded(
+              child: _QuickTile(
+                icon: Icons.cake_outlined,
+                title: '農曆 .ics',
+                subtitle: '未來 N 年生日匯出',
+                onTap: _openLunarIcsModal,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _QuickTile(
+                icon: Icons.style_outlined,
+                title: '美圖分享卡',
+                subtitle: 'IG 9:16／LINE 1:1',
+                onTap: () => showShareCardModal(context, widget.selectedDay),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         _card(

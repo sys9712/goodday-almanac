@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/almanac_engine.dart';
 import '../core/variable_festival_calc.dart';
+import '../data/custom_festival_store.dart';
 import '../data/holiday_repository.dart';
 import '../data/yi_ji_dict.dart';
 import '../models/day_almanac.dart';
@@ -46,10 +47,11 @@ class _HomePageState extends State<HomePage> {
   int _cachedMonthKey = -1;
   List<DayAlmanac> _monthDaysCache = const [];
 
-  // 快取國定假日與宗教／民俗節慶（供月曆細線外框與名稱顯示）
-  final Set<int> _loadedHolidayYears = {};
-  final Map<String, HolidayItem> _holidaysByDate = {};
+  // 快取多區域假日、宗教節慶與自訂節日／手帳備忘
+  final Set<String> _loadedHolidayKeys = {};
+  final Map<String, List<HolidayItem>> _holidaysByDate = {};
   List<FestivalItem> _festivals = const [];
+  CustomFestivalData _customData = const CustomFestivalData();
 
   int _tabIndex = 0; // 0: 萬年曆, 1: 回到今天, 2: 工具, 3: 設定
   bool _showDetails = false;
@@ -67,23 +69,69 @@ class _HomePageState extends State<HomePage> {
     _loadOverlaysForYear(_displayMonth.year);
   }
 
-  Future<void> _loadOverlaysForYear(int year) async {
-    final needFests = _festivals.isEmpty;
-    final needHols = !_loadedHolidayYears.contains(year);
-    if (!needFests && !needHols) return;
+  @override
+  void didUpdateWidget(covariant HomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final regionChanged =
+        oldWidget.settings.primaryRegion != widget.settings.primaryRegion ||
+            oldWidget.settings.additionalRegions !=
+                widget.settings.additionalRegions;
+    if (regionChanged) {
+      _loadedHolidayKeys.clear();
+      _holidaysByDate.clear();
+      _loadOverlaysForYear(_displayMonth.year);
+    }
+  }
 
-    final fests = needFests ? await HolidayRepository.loadFestivals() : _festivals;
-    final hols = needHols ? await HolidayRepository.loadHolidays('TW', year) : const <HolidayItem>[];
+  Future<void> _loadOverlaysForYear(int year) async {
+    final key =
+        '${widget.settings.primaryRegion}|${(widget.settings.additionalRegions.toList()..sort()).join(",")}|$year';
+    final needFests = _festivals.isEmpty;
+    final needHols = !_loadedHolidayKeys.contains(key);
+
+    final fests =
+        needFests ? await HolidayRepository.loadFestivals() : _festivals;
+    final merged = needHols
+        ? await HolidayRepository.loadMergedByDate(
+            primaryRegion: widget.settings.primaryRegion,
+            additionalRegions: widget.settings.additionalRegions,
+            year: year,
+          )
+        : const <String, List<HolidayItem>>{};
+    final custom = await CustomFestivalStore.load();
     if (!mounted) return;
     setState(() {
       _festivals = fests;
+      _customData = custom;
       if (needHols) {
-        _loadedHolidayYears.add(year);
-        for (final h in hols) {
-          _holidaysByDate[h.date] = h;
-        }
+        _loadedHolidayKeys.add(key);
+        merged.forEach((date, list) {
+          _holidaysByDate[date] = list;
+        });
       }
     });
+  }
+
+  List<CustomFestivalEntry> _matchCustomDates(DayAlmanac info) {
+    final visibleCats = _customData.categories
+        .where((c) => c.visible)
+        .map((c) => c.id)
+        .toSet();
+    final sys = widget.settings.enabledSystemCategories;
+    final showBday = sys.contains(SystemCategory.customBirthday.key);
+    final showMemo = sys.contains(SystemCategory.dailyMemo.key);
+    final d = info.solarDate;
+    return _customData.dates.where((e) {
+      if (!visibleCats.contains(e.categoryId)) return false;
+      if (e.repeatYearly && !showBday) return false;
+      if (!e.repeatYearly && !showMemo) return false;
+      if (!e.repeatYearly && e.year != null && e.year != d.year) return false;
+      if (e.calendarType == 'solar') {
+        return e.month == d.month && e.day == d.day;
+      }
+      if (e.isLeapMonth != info.isLeapMonth) return false;
+      return e.month == info.lunarMonth && e.day == info.lunarDay;
+    }).toList();
   }
 
   String _dateKey(DateTime d) =>
@@ -639,19 +687,39 @@ class _HomePageState extends State<HomePage> {
                       date.day == _selectedDate.day;
                   final isWeekend = date.weekday == DateTime.saturday ||
                       date.weekday == DateTime.sunday;
-                  final isTerm = info.solarTerm != null;
-                  final isFirstOrFifteenth =
-                      info.lunarDay == 1 || info.lunarDay == 15;
-                  final holiday = _holidaysByDate[_dateKey(date)];
-                  final isNationalHoliday = holiday != null && holiday.isOffDay;
-                  final isMakeupWork =
-                      holiday != null && holiday.type == 'makeup_work';
+                  final sys = widget.settings.enabledSystemCategories;
+                  final showNational =
+                      sys.contains(SystemCategory.nationalHoliday.key);
+                  final showMakeup =
+                      sys.contains(SystemCategory.makeupWork.key);
+                  final showFirstFifteenth =
+                      sys.contains(SystemCategory.firstFifteenth.key);
+                  final showZuoya = sys.contains(SystemCategory.zuoya.key);
+                  final showTerm = sys.contains(SystemCategory.solarTerm.key);
+
+                  final isTerm = showTerm && info.solarTerm != null;
+                  final isFirstOrFifteenth = showFirstFifteenth &&
+                      (info.lunarDay == 1 || info.lunarDay == 15);
+                  final isZuoya = showZuoya &&
+                      (info.lunarDay == 2 || info.lunarDay == 16);
+                  final dayHolidays = _holidaysByDate[_dateKey(date)] ?? const [];
+                  final primaryHoliday = showNational
+                      ? dayHolidays.cast<HolidayItem?>().firstWhere(
+                            (h) => h!.isOffDay,
+                            orElse: () => null,
+                          )
+                      : null;
+                  final isNationalHoliday = primaryHoliday != null;
+                  final isMakeupWork = showMakeup &&
+                      dayHolidays.any((h) => h.type == 'makeup_work');
                   final matchedFestivals = VariableFestivalCalc.matchDate(
                     date,
                     _festivals,
                     widget.settings.enabledFestivalCategories,
                   );
-                  final hasOtherFestival = matchedFestivals.isNotEmpty;
+                  final matchedCustom = _matchCustomDates(info);
+                  final hasOtherFestival =
+                      matchedFestivals.isNotEmpty || matchedCustom.isNotEmpty;
 
                   String shortHolidayName(String raw) {
                     final cleaned = raw.replaceAll('（', '').replaceAll('）', '');
@@ -659,18 +727,23 @@ class _HomePageState extends State<HomePage> {
                   }
 
                   final subLabel = isNationalHoliday
-                      ? shortHolidayName(holiday.name)
+                      ? shortHolidayName(primaryHoliday.name)
                       : isMakeupWork
                           ? '補班'
-                          : info.solarTerm ??
-                              (info.lunarDay == 1
-                                  ? info.lunarDateText.substring(
-                                      0,
-                                      info.lunarDateText.indexOf('月') + 1,
-                                    )
-                                  : info.lunarDateText.substring(
-                                      info.lunarDateText.indexOf('月') + 1,
-                                    ));
+                          : isTerm
+                              ? info.solarTerm!
+                              : matchedCustom.isNotEmpty
+                                  ? shortHolidayName(matchedCustom.first.title)
+                                  : isZuoya
+                                      ? '做牙'
+                                      : (info.lunarDay == 1
+                                          ? info.lunarDateText.substring(
+                                              0,
+                                              info.lunarDateText.indexOf('月') + 1,
+                                            )
+                                          : info.lunarDateText.substring(
+                                              info.lunarDateText.indexOf('月') + 1,
+                                            ));
                   final hasAccentSub =
                       isNationalHoliday || isTerm || isFirstOrFifteenth;
                   final Color subColor = isSelected
@@ -698,18 +771,20 @@ class _HomePageState extends State<HomePage> {
                                   : hasOtherFestival
                                       ? Border.all(color: t.yiColor, width: 0.9)
                                       : null;
-                  final dotColor = isTerm
-                      ? t.yiColor
-                      : isFirstOrFifteenth
-                          ? t.accent
-                          : null;
+                  final dotColor = matchedCustom.isNotEmpty
+                      ? t.accent
+                      : isTerm
+                          ? t.yiColor
+                          : isFirstOrFifteenth
+                              ? t.accent
+                              : null;
 
                   return Expanded(
                     child: Semantics(
                       button: true,
                       selected: isSelected,
                       label:
-                          '${info.solarDateText} ${info.lunarDateText}${isNationalHoliday ? ' ${holiday.name}' : ''}',
+                          '${info.solarDateText} ${info.lunarDateText}${isNationalHoliday ? ' ${primaryHoliday.name}' : ''}',
                       child: InkWell(
                         borderRadius: BorderRadius.circular(8),
                         onTap: () => _selectDate(date, syncMonth: false),
@@ -832,6 +907,7 @@ class _HomePageState extends State<HomePage> {
 
   void _onBottomNavTap(int index) {
     if (index == 0) {
+      _loadOverlaysForYear(_displayMonth.year);
       setState(() => _tabIndex = 0);
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -855,12 +931,13 @@ class _HomePageState extends State<HomePage> {
     final isSelectedToday = d.solarDate.year == now.year &&
         d.solarDate.month == now.month &&
         d.solarDate.day == now.day;
-    final selectedHoliday = _holidaysByDate[_dateKey(d.solarDate)];
+    final selectedHolidays = _holidaysByDate[_dateKey(d.solarDate)] ?? const [];
     final selectedFestivals = VariableFestivalCalc.matchDate(
       d.solarDate,
       _festivals,
       widget.settings.enabledFestivalCategories,
     );
+    final selectedCustom = _matchCustomDates(d);
 
     return ListView(
       controller: _scrollController,
@@ -946,13 +1023,20 @@ class _HomePageState extends State<HomePage> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  if (selectedHoliday != null)
-                    _MetaPill(
-                      label: selectedHoliday.isOffDay ? '國定假日' : '補班',
-                      value: selectedHoliday.name,
+                  ...selectedHolidays.map(
+                    (h) => _MetaPill(
+                      label: '${h.region} ${h.isOffDay ? '假日' : '補班'}',
+                      value: h.name,
                     ),
+                  ),
                   ...selectedFestivals.map(
                     (f) => _MetaPill(label: f.category.label, value: f.name),
+                  ),
+                  ...selectedCustom.map(
+                    (c) => _MetaPill(
+                      label: c.repeatYearly ? '紀念日' : '備忘',
+                      value: c.title,
+                    ),
                   ),
                   _MetaPill(label: '沖煞', value: d.chongSha),
                   _MetaPill(label: '節氣', value: d.nextSolarTermHint),

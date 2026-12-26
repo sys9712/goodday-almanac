@@ -1,0 +1,996 @@
+[
+  {
+    "term": "祭祀",
+    "plainTitle": "祭拜祖先神明",
+    "description": "在家或庙宇进行祭拜与追思仪式。",
+    "modernHint": "初一十五拜拜、扫墓追思或感恩长輩。",
+    "category": "ritual"
+  },
+  {
+    "term": "祈福",
+    "plainTitle": "祈求平安",
+    "description": "祭祀祈求平安顺利与感恩。",
+    "modernHint": "去庙裡拜拜、许愿、做善事或讓自己静心感谢。",
+    "category": "ritual"
+  },
+  {
+    "term": "求嗣",
+    "plainTitle": "祈求子嗣",
+    "description": "祈愿懷孕得子、家庭平安。",
+    "modernHint": "備孕檢查、祈福或为家庭健康做規劃。",
+    "category": "ritual"
+  },
+  {
+    "term": "开光",
+    "plainTitle": "开光启用",
+    "description": "神像或法器开光启用仪式。",
+    "modernHint": "传统宗教礼俗；日常可视为新物品正式启用。",
+    "category": "ritual"
+  },
+  {
+    "term": "塑绘",
+    "plainTitle": "艺術創作",
+    "description": "雕塑、绘畫神像或工艺品。",
+    "modernHint": "适合畫畫、手作、設计发想或完成創作。",
+    "category": "life"
+  },
+  {
+    "term": "齐醮",
+    "plainTitle": "道場祈福",
+    "description": "設坛举辦斋醮、祈福法会。",
+    "modernHint": "参加庙宇法会、静心祈愿或公益活动。",
+    "category": "ritual"
+  },
+  {
+    "term": "斋醮",
+    "plainTitle": "斋戒祈福",
+    "description": "清淨斋戒、举辦宗教祭典。",
+    "modernHint": "适合茹素一天、静心整理思緒或参与法会。",
+    "category": "ritual"
+  },
+  {
+    "term": "沐浴",
+    "plainTitle": "清洁沐浴",
+    "description": "古指斋戒淨身，去除穢气疲憊。",
+    "modernHint": "适合泡澡、做 SPA、深度保养或徹底放鬆休息。",
+    "category": "life"
+  },
+  {
+    "term": "酬神",
+    "plainTitle": "还愿答谢",
+    "description": "准備供品答谢神明庇佑。",
+    "modernHint": "愿望达成後去庙宇还愿、感恩回饋社会。",
+    "category": "ritual"
+  },
+  {
+    "term": "造庙",
+    "plainTitle": "兴建庙宇",
+    "description": "新建或大規模修建庙宇建筑。",
+    "modernHint": "宗教場所建設工程参考日。",
+    "category": "ritual"
+  },
+  {
+    "term": "祀灶",
+    "plainTitle": "祭拜灶神",
+    "description": "祭祀厨房灶神，祈求衣食无缺。",
+    "modernHint": "清洁厨房炉具、整理冰箱或下厨煮頓好料。",
+    "category": "ritual"
+  },
+  {
+    "term": "焚香",
+    "plainTitle": "上香祈愿",
+    "description": "点香祭拜神明或祖先。",
+    "modernHint": "适合点香拜拜、居家薰香放鬆心情。",
+    "category": "ritual"
+  },
+  {
+    "term": "谢土",
+    "plainTitle": "完工谢土",
+    "description": "工程竣工後祭拜土地神致谢。",
+    "modernHint": "裝潢或建案完工後的感谢与收尾仪式。",
+    "category": "home"
+  },
+  {
+    "term": "出火",
+    "plainTitle": "移火迁香",
+    "description": "将香火移离旧宅，准備搬迁。",
+    "modernHint": "传统搬家前的神明香火暂移仪式。",
+    "category": "home"
+  },
+  {
+    "term": "雕刻",
+    "plainTitle": "雕鑿工艺",
+    "description": "进行木石雕刻或細部工艺制作。",
+    "modernHint": "适合篆刻、木工、模型或精細手作。",
+    "category": "life"
+  },
+  {
+    "term": "嫁娶",
+    "plainTitle": "结婚嫁娶",
+    "description": "举行婚礼、迎娶或登记结婚。",
+    "modernHint": "适合拍婚紗、籌備婚礼、登记结婚或庆祝纪念日。",
+    "category": "marriage"
+  },
+  {
+    "term": "订婚",
+    "plainTitle": "订婚仪式",
+    "description": "双方举行订婚、交换信物。",
+    "modernHint": "适合文定、拍订婚照或正式確认婚約。",
+    "category": "marriage"
+  },
+  {
+    "term": "纳采",
+    "plainTitle": "订婚提亲",
+    "description": "男方送礼求亲、订立婚約。",
+    "modernHint": "适合双方家长见面、討論重要承諾或交换定情物。",
+    "category": "marriage"
+  },
+  {
+    "term": "问名",
+    "plainTitle": "合八字问名",
+    "description": "古礼詢问双方姓名与出生資料。",
+    "modernHint": "传统婚俗流程；現代可视为深入认识彼此家庭。",
+    "category": "marriage"
+  },
+  {
+    "term": "纳婿",
+    "plainTitle": "招婿成婚",
+    "description": "传统入贅或女方主場成婚礼俗。",
+    "modernHint": "适合討論婚後居住与双方家庭分工。",
+    "category": "marriage"
+  },
+  {
+    "term": "归宁",
+    "plainTitle": "回门探亲",
+    "description": "婚後新人回女方家探望长輩。",
+    "modernHint": "适合回娘家吃飯、带伴手礼探望家人。",
+    "category": "marriage"
+  },
+  {
+    "term": "安床",
+    "plainTitle": "安置床位",
+    "description": "擺放新床、换床墊或移床。",
+    "modernHint": "适合换新床墊、組裝床架或佈置臥室角落。",
+    "category": "home"
+  },
+  {
+    "term": "合帐",
+    "plainTitle": "懸挂床帐",
+    "description": "安裝蚊帐或臥室布簾。",
+    "modernHint": "适合换新床包窗簾、佈置溫馨臥室。",
+    "category": "home"
+  },
+  {
+    "term": "冠笄",
+    "plainTitle": "成年礼",
+    "description": "古时男女加冠、插笄象徵成年。",
+    "modernHint": "适合举辦满十八岁庆祝、毕業或人生里程碑。",
+    "category": "life"
+  },
+  {
+    "term": "订盟",
+    "plainTitle": "締结盟約",
+    "description": "订立婚約或重要夥伴約定。",
+    "modernHint": "适合订婚、簽署长期合作或重要承諾。",
+    "category": "marriage"
+  },
+  {
+    "term": "进人口",
+    "plainTitle": "家中添丁／收养",
+    "description": "增加家庭成员或迎回新生儿。",
+    "modernHint": "适合報户口、迎宠物回家或家族成员團聚。",
+    "category": "home"
+  },
+  {
+    "term": "裁衣",
+    "plainTitle": "添購衣物",
+    "description": "裁剪制作或换穿新衣。",
+    "modernHint": "适合整理换季衣櫥、买新衣服或调整穿搭。",
+    "category": "life"
+  },
+  {
+    "term": "挽面",
+    "plainTitle": "臉部修容",
+    "description": "传统挽面除毛保养。",
+    "modernHint": "适合修眉、做臉保养或预約美容。",
+    "category": "life"
+  },
+  {
+    "term": "开容",
+    "plainTitle": "婚前开臉",
+    "description": "新娘婚前挽面梳妝礼俗。",
+    "modernHint": "适合試妝、造型設计或美容护理。",
+    "category": "marriage"
+  },
+  {
+    "term": "修坟",
+    "plainTitle": "修繕墓地",
+    "description": "整理、修补祖先坟塋。",
+    "modernHint": "清明扫墓、清理雜草或家族祭祀维护。",
+    "category": "ritual"
+  },
+  {
+    "term": "启钻",
+    "plainTitle": "拾骨迁葬",
+    "description": "传统开坟撿骨仪式。",
+    "modernHint": "涉及家族丧葬礼俗，建議与长輩及礼仪師確认。",
+    "category": "ritual"
+  },
+  {
+    "term": "破土",
+    "plainTitle": "阴宅动工",
+    "description": "传统墓地开挖或修坟动工。",
+    "modernHint": "多用于丧葬礼俗；一般居家工程参考「动土」。",
+    "category": "ritual"
+  },
+  {
+    "term": "安葬",
+    "plainTitle": "丧葬下葬",
+    "description": "传统丧葬下葬相关仪式。",
+    "modernHint": "一般日常生活作息不受影响，仅供礼俗参考。",
+    "category": "ritual"
+  },
+  {
+    "term": "立碑",
+    "plainTitle": "竖立墓碑",
+    "description": "为先人墓塋設立墓碑。",
+    "modernHint": "传统家族纪念仪式，日常一般事項无须顧慮。",
+    "category": "ritual"
+  },
+  {
+    "term": "成服",
+    "plainTitle": "穿戴丧服",
+    "description": "传统丧礼中穿上孝服。",
+    "modernHint": "传统丧葬礼俗参考。",
+    "category": "ritual"
+  },
+  {
+    "term": "除服",
+    "plainTitle": "卸下丧服",
+    "description": "守孝期满脫下孝服恢复常服。",
+    "modernHint": "传统丧葬礼俗圓满收尾。",
+    "category": "ritual"
+  },
+  {
+    "term": "开生坟",
+    "plainTitle": "预筑寿坟",
+    "description": "提前建造百年後使用之墓地。",
+    "modernHint": "传统礼俗参考；現代可视为提前規劃身後事。",
+    "category": "ritual"
+  },
+  {
+    "term": "合寿木",
+    "plainTitle": "预備棺木",
+    "description": "提前制作或購置棺木。",
+    "modernHint": "传统丧葬礼俗参考。",
+    "category": "ritual"
+  },
+  {
+    "term": "入殓",
+    "plainTitle": "大殓入棺",
+    "description": "丧礼中将遺體安放入棺。",
+    "modernHint": "传统丧葬礼俗参考。",
+    "category": "ritual"
+  },
+  {
+    "term": "移柩",
+    "plainTitle": "移动灵柩",
+    "description": "移送灵柩至会場或墓地。",
+    "modernHint": "传统丧葬礼俗参考。",
+    "category": "ritual"
+  },
+  {
+    "term": "普渡",
+    "plainTitle": "中元普渡",
+    "description": "設坛佈施祭拜十方眾灵。",
+    "modernHint": "农历七月社區或庙宇普渡拜拜。",
+    "category": "ritual"
+  },
+  {
+    "term": "入宅",
+    "plainTitle": "搬入新居",
+    "description": "正式搬家入住新房子。",
+    "modernHint": "适合搬家、新家暖屋或正式开始新生活。",
+    "category": "home"
+  },
+  {
+    "term": "安香",
+    "plainTitle": "安放香炉",
+    "description": "新居或庙宇安放神明／祖先香炉。",
+    "modernHint": "搬家後安頓神明桌或纪念空间。",
+    "category": "ritual"
+  },
+  {
+    "term": "安门",
+    "plainTitle": "安裝大门",
+    "description": "安裝或更换房屋大门与门框。",
+    "modernHint": "适合换电子鎖、大门维修或玄关翻新。",
+    "category": "home"
+  },
+  {
+    "term": "修造",
+    "plainTitle": "裝修修繕",
+    "description": "修整房屋、裝潢或维护建筑。",
+    "modernHint": "适合水电维修、粉刷墙面、换家具或居家整理。",
+    "category": "home"
+  },
+  {
+    "term": "起基",
+    "plainTitle": "打地基",
+    "description": "建筑开始挖掘与奠定地基。",
+    "modernHint": "新建案或大型结構工程参考日。",
+    "category": "home"
+  },
+  {
+    "term": "动土",
+    "plainTitle": "开工兴建",
+    "description": "建筑开工第一鍬或结構翻修。",
+    "modernHint": "大型敲墙裝修或户外开挖工程的参考日子。",
+    "category": "home"
+  },
+  {
+    "term": "上梁",
+    "plainTitle": "架設主梁",
+    "description": "房屋结構安裝最高主梁之重要仪式。",
+    "modernHint": "建案上梁典礼或重大工程里程碑。",
+    "category": "home"
+  },
+  {
+    "term": "竖柱",
+    "plainTitle": "立起支柱",
+    "description": "搭建建筑立柱骨架。",
+    "modernHint": "木構、铁皮或棚架安裝工程参考。",
+    "category": "home"
+  },
+  {
+    "term": "开井开池",
+    "plainTitle": "鑿井挖池",
+    "description": "挖掘水井或庭院水池。",
+    "modernHint": "园艺水景施工或鱼池清理。",
+    "category": "home"
+  },
+  {
+    "term": "作陂放水",
+    "plainTitle": "修筑水圳引水",
+    "description": "水利設施修建与放水灌溉。",
+    "modernHint": "农事灌溉、檢查排水系统。",
+    "category": "home"
+  },
+  {
+    "term": "拆卸",
+    "plainTitle": "拆除旧設備",
+    "description": "拆卸既有隔间、裝潢或設施。",
+    "modernHint": "适合退租拆复原、拆旧冷气或汰换系统厨具。",
+    "category": "home"
+  },
+  {
+    "term": "破屋",
+    "plainTitle": "拆除旧物",
+    "description": "拆除旧建筑或废棄構造。",
+    "modernHint": "适合清运大型旧家具或淘汰老旧物品。",
+    "category": "home"
+  },
+  {
+    "term": "坏垣",
+    "plainTitle": "拆除圍墙",
+    "description": "拆除旧圍墙或隔间墙。",
+    "modernHint": "室内打墙工程或阳台改造参考。",
+    "category": "home"
+  },
+  {
+    "term": "补垣",
+    "plainTitle": "修补墙面",
+    "description": "修补破损墙體与裂縫。",
+    "modernHint": "适合抓漏、补土、重新油漆墙面。",
+    "category": "home"
+  },
+  {
+    "term": "伐木做梁",
+    "plainTitle": "備料制梁",
+    "description": "砍伐木材加工成建筑梁木。",
+    "modernHint": "木工備料或客制家具制作。",
+    "category": "home"
+  },
+  {
+    "term": "作灶",
+    "plainTitle": "安裝炉灶",
+    "description": "修造或安裝厨房炉台。",
+    "modernHint": "适合换瓦斯炉、IH 炉或厨房翻新。",
+    "category": "home"
+  },
+  {
+    "term": "解除",
+    "plainTitle": "清除扫除",
+    "description": "扫除晦气、清理積塵与煩惱。",
+    "modernHint": "适合大扫除、断捨离、整理手机相簿与待辦。",
+    "category": "life"
+  },
+  {
+    "term": "开柱眼",
+    "plainTitle": "柱身鑿孔",
+    "description": "传统木造建筑于柱上鑿卯眼。",
+    "modernHint": "木作裝潢施工参考。",
+    "category": "home"
+  },
+  {
+    "term": "穿屏扇架",
+    "plainTitle": "安裝屏风门扇",
+    "description": "組裝隔屏、拉门或架設窗框。",
+    "modernHint": "适合裝隔间簾、百葉窗或层架櫃。",
+    "category": "home"
+  },
+  {
+    "term": "盖屋合脊",
+    "plainTitle": "封頂盖屋頂",
+    "description": "完成屋頂鋪盖与屋脊收邊。",
+    "modernHint": "頂楼防水施工、採光罩安裝。",
+    "category": "home"
+  },
+  {
+    "term": "开厕",
+    "plainTitle": "新建厕所",
+    "description": "兴建浴室或卫浴空间。",
+    "modernHint": "适合浴室翻修或規劃乾濕分离。",
+    "category": "home"
+  },
+  {
+    "term": "造仓",
+    "plainTitle": "建造仓库",
+    "description": "兴建儲藏室或谷仓。",
+    "modernHint": "适合整理儲藏间、組裝收纳架或租迷你仓。",
+    "category": "business"
+  },
+  {
+    "term": "塞穴",
+    "plainTitle": "填补孔洞",
+    "description": "封住墙洞鼠洞避免滲水害蟲。",
+    "modernHint": "适合做防蟲封邊、冷气孔填补与填縫。",
+    "category": "home"
+  },
+  {
+    "term": "平治道涂",
+    "plainTitle": "修整道路",
+    "description": "整平道路、填补坑窪。",
+    "modernHint": "庭院鋪磚、车库地面修整或环境维护。",
+    "category": "home"
+  },
+  {
+    "term": "造桥",
+    "plainTitle": "修筑桥梁",
+    "description": "建造或维修桥梁通道。",
+    "modernHint": "户外工程或连结溝通合作专案。",
+    "category": "home"
+  },
+  {
+    "term": "作厕",
+    "plainTitle": "修繕卫浴",
+    "description": "修理或改建厕所設備。",
+    "modernHint": "适合换马桶、修水管或浴室大清洁。",
+    "category": "home"
+  },
+  {
+    "term": "筑堤",
+    "plainTitle": "修筑堤防",
+    "description": "兴建挡土墙或防水堤防。",
+    "modernHint": "庭院排水工程与防汛准備。",
+    "category": "home"
+  },
+  {
+    "term": "开池",
+    "plainTitle": "挖掘水池",
+    "description": "新建鱼池、景观池或蓄水池。",
+    "modernHint": "园艺水景規劃与阳台造景。",
+    "category": "home"
+  },
+  {
+    "term": "伐木",
+    "plainTitle": "砍树修枝",
+    "description": "砍伐树木或进行修剪。",
+    "modernHint": "修剪庭院花木、整理大型枯枝。",
+    "category": "home"
+  },
+  {
+    "term": "开渠",
+    "plainTitle": "开鑿水溝",
+    "description": "挖掘排水溝或灌溉渠道。",
+    "modernHint": "疏通排水溝、阳台排水檢查。",
+    "category": "home"
+  },
+  {
+    "term": "掘井",
+    "plainTitle": "挖井取水",
+    "description": "挖掘地下水井。",
+    "modernHint": "檢查用水設備、清洗水塔或换濾心。",
+    "category": "home"
+  },
+  {
+    "term": "扫舍",
+    "plainTitle": "居家打扫",
+    "description": "扫除房舍、清理环境灰塵。",
+    "modernHint": "适合週末大扫除、洗床单、整理书桌。",
+    "category": "life"
+  },
+  {
+    "term": "放水",
+    "plainTitle": "引水排水",
+    "description": "将水排入农田或清理儲水。",
+    "modernHint": "清理水族箱、澆水整理阳台植栽。",
+    "category": "home"
+  },
+  {
+    "term": "造屋",
+    "plainTitle": "新建房屋",
+    "description": "从头兴建住宅或建物。",
+    "modernHint": "建案开工或購屋裝潢規劃。",
+    "category": "home"
+  },
+  {
+    "term": "合脊",
+    "plainTitle": "屋脊封頂",
+    "description": "屋頂两坡交会处收尾完工。",
+    "modernHint": "工程结案或裝修收尾檢查。",
+    "category": "home"
+  },
+  {
+    "term": "造畜稠",
+    "plainTitle": "建造畜舍",
+    "description": "兴建飼养家畜的棚舍。",
+    "modernHint": "佈置毛孩窩、鸟籠或宠物活动空间。",
+    "category": "home"
+  },
+  {
+    "term": "修门",
+    "plainTitle": "维修门窗",
+    "description": "修繕大门、门框或门鎖。",
+    "modernHint": "幫门鉸鏈上油、修紗窗或换门鎖。",
+    "category": "home"
+  },
+  {
+    "term": "定磉",
+    "plainTitle": "安放柱礎",
+    "description": "固定建筑支柱底部的石墩。",
+    "modernHint": "奠定基礎、規劃专案架構的参考日。",
+    "category": "home"
+  },
+  {
+    "term": "作梁",
+    "plainTitle": "制作横梁",
+    "description": "打造与安裝房屋主横梁。",
+    "modernHint": "结構补强或安裝大型吊架。",
+    "category": "home"
+  },
+  {
+    "term": "修饰垣墙",
+    "plainTitle": "粉刷墙面",
+    "description": "修整与裝饰墙壁外观。",
+    "modernHint": "适合补漆、貼壁紙或更换墙面挂畫。",
+    "category": "home"
+  },
+  {
+    "term": "架马",
+    "plainTitle": "搭設鹰架",
+    "description": "架設施工用支撐木马与棚架。",
+    "modernHint": "高处维修施工准備与防护。",
+    "category": "home"
+  },
+  {
+    "term": "开市",
+    "plainTitle": "开店营業",
+    "description": "商家开张、开業或恢复营業的吉利日子。",
+    "modernHint": "适合新店开幕、网拍上架、专案正式上線或发布作品。",
+    "category": "business"
+  },
+  {
+    "term": "挂匾",
+    "plainTitle": "懸挂招牌",
+    "description": "店面或辦公室挂上招牌匾額。",
+    "modernHint": "品牌揭幕、辦公室启用或挂上新标示。",
+    "category": "business"
+  },
+  {
+    "term": "纳财",
+    "plainTitle": "理财收帐",
+    "description": "收纳财物、结算帐务与进财。",
+    "modernHint": "适合整理帐务、发票兑獎、規劃儲蓄或確认预算。",
+    "category": "business"
+  },
+  {
+    "term": "求财",
+    "plainTitle": "谋求财富",
+    "description": "进行商業洽談、拓展财源。",
+    "modernHint": "适合談合作報價、争取加薪或檢视理财目标。",
+    "category": "business"
+  },
+  {
+    "term": "开仓",
+    "plainTitle": "开仓出货",
+    "description": "开启仓库发放物資或出货。",
+    "modernHint": "适合库存盘点、批次出货或物資整理。",
+    "category": "business"
+  },
+  {
+    "term": "买车",
+    "plainTitle": "購置车輛",
+    "description": "买卖汽车、机车或交车。",
+    "modernHint": "适合看车試乘、簽購车合約或安排交车。",
+    "category": "business"
+  },
+  {
+    "term": "置产",
+    "plainTitle": "購置資产",
+    "description": "买房、买地或購入重要資产。",
+    "modernHint": "适合看房議價、簽約买屋或重要长期投資。",
+    "category": "business"
+  },
+  {
+    "term": "僱佣",
+    "plainTitle": "招募人员",
+    "description": "聘請员工或幫手協助工作。",
+    "modernHint": "适合面試发 Offer、外包发案或找合作夥伴。",
+    "category": "business"
+  },
+  {
+    "term": "出货财",
+    "plainTitle": "付款出货",
+    "description": "交货、出货或支出货款資金。",
+    "modernHint": "适合安排匯款、大宗出货或寄送重要包裹。",
+    "category": "business"
+  },
+  {
+    "term": "安机械",
+    "plainTitle": "安裝設備",
+    "description": "安裝机器、生产設備或大型器具。",
+    "modernHint": "适合裝新电腦、家电、印表机或工作室器材。",
+    "category": "business"
+  },
+  {
+    "term": "造车器",
+    "plainTitle": "制造器具",
+    "description": "打造车輛、工具或日常器皿。",
+    "modernHint": "适合维修保养器材、DIY 制作工具。",
+    "category": "business"
+  },
+  {
+    "term": "经络",
+    "plainTitle": "紡织织布",
+    "description": "古指整理经緯線织布。",
+    "modernHint": "适合編织、縫紉手作或整理缠繞線材。",
+    "category": "life"
+  },
+  {
+    "term": "酝酿",
+    "plainTitle": "酿造发酵",
+    "description": "酿酒、做醬或食品发酵。",
+    "modernHint": "适合醃漬食材、自酿水果醋、烘焙养酵母。",
+    "category": "life"
+  },
+  {
+    "term": "作染",
+    "plainTitle": "染布调色",
+    "description": "进行布料染色工艺。",
+    "modernHint": "适合蓝染手作、染髮护色或视覺配色。",
+    "category": "life"
+  },
+  {
+    "term": "鼓鑄",
+    "plainTitle": "冶煉鑄造",
+    "description": "熔鑄金屬器具或货幣。",
+    "modernHint": "金工手作、饰品制作参考。",
+    "category": "business"
+  },
+  {
+    "term": "造船",
+    "plainTitle": "建造船隻",
+    "description": "兴建或整修船舶。",
+    "modernHint": "水上器材保养与海洋户外活动准備。",
+    "category": "travel"
+  },
+  {
+    "term": "割蜜",
+    "plainTitle": "採收蜂蜜",
+    "description": "割取蜂巢採集蜂蜜。",
+    "modernHint": "农产採收、品味季节限定食材。",
+    "category": "life"
+  },
+  {
+    "term": "栽种",
+    "plainTitle": "播种种植",
+    "description": "种植花草、蔬果或树木。",
+    "modernHint": "适合幫盆栽换盆、播种、阳台种菜。",
+    "category": "life"
+  },
+  {
+    "term": "取渔",
+    "plainTitle": "捕鱼垂釣",
+    "description": "进行捕撈或渔获作業。",
+    "modernHint": "适合海釣、溪釣或逛鱼市場买鮮鱼。",
+    "category": "life"
+  },
+  {
+    "term": "结网",
+    "plainTitle": "編织渔网",
+    "description": "修补或編织网具。",
+    "modernHint": "适合整理裝備、建立人脈或規劃流程。",
+    "category": "life"
+  },
+  {
+    "term": "牧养",
+    "plainTitle": "飼养照料",
+    "description": "放牧与照顧家畜禽類。",
+    "modernHint": "适合带毛孩散步、健檢或整理飼养环境。",
+    "category": "life"
+  },
+  {
+    "term": "安碓磑",
+    "plainTitle": "安裝石磨",
+    "description": "設置舂米磨粉之石具。",
+    "modernHint": "适合添購咖啡磨豆机、调理机等厨房家电。",
+    "category": "home"
+  },
+  {
+    "term": "习艺",
+    "plainTitle": "学习技艺",
+    "description": "練习才艺、专業技術或工艺。",
+    "modernHint": "适合報名工作坊、練乐器、学新軟體。",
+    "category": "life"
+  },
+  {
+    "term": "入学",
+    "plainTitle": "上学进修",
+    "description": "拜師求学、开始課程学习。",
+    "modernHint": "适合开学報到、启动读书计畫或进修課程。",
+    "category": "life"
+  },
+  {
+    "term": "理发",
+    "plainTitle": "剪髮造型",
+    "description": "理发、整饰仪容。",
+    "modernHint": "适合预約剪头髮、换新造型或整理仪容。",
+    "category": "life"
+  },
+  {
+    "term": "探病",
+    "plainTitle": "探望病友",
+    "description": "拜访生病的亲友並給予关懷。",
+    "modernHint": "适合去医院探病或訊息关心身體狀况。",
+    "category": "life"
+  },
+  {
+    "term": "见贵",
+    "plainTitle": "拜会贵人",
+    "description": "拜访长官、前輩或重要人士。",
+    "modernHint": "适合安排商务拜访、請益前輩或面試。",
+    "category": "business"
+  },
+  {
+    "term": "乘船",
+    "plainTitle": "搭船航行",
+    "description": "乘船渡河或出海远行。",
+    "modernHint": "适合搭郵轮、渡轮或安排离島行程。",
+    "category": "travel"
+  },
+  {
+    "term": "渡水",
+    "plainTitle": "横渡水域",
+    "description": "涉水或乘船越过河川湖海。",
+    "modernHint": "戲水、溯溪或海邊活动注意安全。",
+    "category": "travel"
+  },
+  {
+    "term": "针灸",
+    "plainTitle": "针灸调理",
+    "description": "进行中医针灸或艾灸疗程。",
+    "modernHint": "适合预約中医调理、拔罐或舒緩筋骨。",
+    "category": "life"
+  },
+  {
+    "term": "出行",
+    "plainTitle": "出远门旅行",
+    "description": "离开住处远行、出差或旅游。",
+    "modernHint": "适合安排出游、出差、返乡或开启小旅行。",
+    "category": "travel"
+  },
+  {
+    "term": "移徙",
+    "plainTitle": "搬家喬迁",
+    "description": "搬迁住处或迁移家具。",
+    "modernHint": "适合打包搬家、搬宿舍或调整房间大格局。",
+    "category": "home"
+  },
+  {
+    "term": "分居",
+    "plainTitle": "分家獨立",
+    "description": "家族成员分开居住獨立生活。",
+    "modernHint": "适合孩子搬出去獨立租屋或室友拆住。",
+    "category": "home"
+  },
+  {
+    "term": "剃头",
+    "plainTitle": "剪髮剃头",
+    "description": "传统剃髮整容，常见满月嬰儿剃胎毛。",
+    "modernHint": "适合嬰儿剃胎毛、男士理发清爽造型。",
+    "category": "life"
+  },
+  {
+    "term": "整手足甲",
+    "plainTitle": "修剪指甲",
+    "description": "修剪手腳指甲、整洁仪容。",
+    "modernHint": "适合剪指甲、做美甲或手足保养。",
+    "category": "life"
+  },
+  {
+    "term": "纳畜",
+    "plainTitle": "購置牲畜",
+    "description": "購入牛羊禽畜或迎接动物。",
+    "modernHint": "适合領养宠物或添購宠物用品。",
+    "category": "life"
+  },
+  {
+    "term": "捕捉",
+    "plainTitle": "捕获除害",
+    "description": "捕捉禽兽或清除鼠蟲。",
+    "modernHint": "适合居家除蟲、抓蟑螂或放置防蚊用品。",
+    "category": "home"
+  },
+  {
+    "term": "畋猎",
+    "plainTitle": "打猎巡野",
+    "description": "古时户外狩猎活动。",
+    "modernHint": "現代可视为登山健行、野外踏青。",
+    "category": "travel"
+  },
+  {
+    "term": "教牛马",
+    "plainTitle": "訓練动物",
+    "description": "馴养牛马使其溫馴聽令。",
+    "modernHint": "适合訓練狗狗指令、宠物行为課。",
+    "category": "life"
+  },
+  {
+    "term": "会亲友",
+    "plainTitle": "聚会见面",
+    "description": "拜访亲友、联络感情。",
+    "modernHint": "适合約朋友吃飯、家庭聚餐或久违敘旧。",
+    "category": "life"
+  },
+  {
+    "term": "赴任",
+    "plainTitle": "上任就職",
+    "description": "前往新職位或新单位報到。",
+    "modernHint": "适合新工作報到、升迁交接或外派启程。",
+    "category": "business"
+  },
+  {
+    "term": "求医",
+    "plainTitle": "就医看診",
+    "description": "寻找医師診治健康问题。",
+    "modernHint": "适合预約门診、健康檢查或諮詢专業医師。",
+    "category": "life"
+  },
+  {
+    "term": "治病",
+    "plainTitle": "治疗疾病",
+    "description": "接受医疗处置或休养治疗。",
+    "modernHint": "按时看診服药、复健或安排術後休养。",
+    "category": "life"
+  },
+  {
+    "term": "词讼",
+    "plainTitle": "处理訴讼",
+    "description": "兴讼、申訴或处理法律紛争。",
+    "modernHint": "遇到合約争議或法律问题，建議冷静諮詢律師。",
+    "category": "business"
+  },
+  {
+    "term": "起基动土",
+    "plainTitle": "开工打地基",
+    "description": "开挖土地並奠定建筑基礎。",
+    "modernHint": "新建案或大型整地工程开工参考。",
+    "category": "home"
+  },
+  {
+    "term": "破屋坏垣",
+    "plainTitle": "拆屋打墙",
+    "description": "拆除旧建筑与圍墙结構。",
+    "modernHint": "老屋翻修拆除或重大清运工程参考。",
+    "category": "home"
+  },
+  {
+    "term": "盖屋",
+    "plainTitle": "兴建屋頂",
+    "description": "鋪設屋頂与遮蔽结構。",
+    "modernHint": "屋頂防水、遮雨棚安裝工程。",
+    "category": "home"
+  },
+  {
+    "term": "造仓库",
+    "plainTitle": "兴建仓儲",
+    "description": "建造货物或粮食存放空间。",
+    "modernHint": "規劃儲藏空间、商業仓儲上架。",
+    "category": "business"
+  },
+  {
+    "term": "立券交易",
+    "plainTitle": "簽約成交",
+    "description": "正式订立契約並完成买卖。",
+    "modernHint": "适合簽买卖合約、交屋或確认重大合作案。",
+    "category": "business"
+  },
+  {
+    "term": "交易",
+    "plainTitle": "簽約买卖",
+    "description": "进行商業交易、买卖与订約。",
+    "modernHint": "适合簽署合約、交屋、买卖重要物品或洽談合作。",
+    "category": "business"
+  },
+  {
+    "term": "立券",
+    "plainTitle": "订立契約",
+    "description": "簽署協議、合約或重要文件。",
+    "modernHint": "适合簽租約、工作合約、保險或合作備忘錄。",
+    "category": "business"
+  },
+  {
+    "term": "安机",
+    "plainTitle": "安置机具",
+    "description": "安裝机械、裝置或固定設備。",
+    "modernHint": "适合安裝家电、网路設備或工作站。",
+    "category": "business"
+  },
+  {
+    "term": "会友",
+    "plainTitle": "約见朋友",
+    "description": "与友人相聚聊天。",
+    "modernHint": "适合約喝咖啡、聚餐或線上聊聊近况。",
+    "category": "life"
+  },
+  {
+    "term": "求医疗病",
+    "plainTitle": "看診治疗",
+    "description": "就医並进行身體调养。",
+    "modernHint": "安排看診、复健或做詳細健康檢查。",
+    "category": "life"
+  },
+  {
+    "term": "诸事不宜",
+    "plainTitle": "宜静不宜动",
+    "description": "传统认为当天磁場較雜，不适合大事。",
+    "modernHint": "当作放慢腳步、休息补眠或整理思緒的日子。",
+    "category": "general"
+  },
+  {
+    "term": "余事勿取",
+    "plainTitle": "其余暂緩",
+    "description": "除了宜項之外，其他大事建議另擇他日。",
+    "modernHint": "日常小事照常即可，重大決定可多評估一天。",
+    "category": "general"
+  },
+  {
+    "term": "行丧",
+    "plainTitle": "辦理丧事",
+    "description": "举行治丧与告别式相关事宜。",
+    "modernHint": "传统丧葬礼俗参考。",
+    "category": "ritual"
+  },
+  {
+    "term": "断蚁",
+    "plainTitle": "驱除蚁害",
+    "description": "清除並防範螞蚁等害蟲。",
+    "modernHint": "适合点除蚁药、清理厨房甜食屑。",
+    "category": "home"
+  },
+  {
+    "term": "归岫",
+    "plainTitle": "返乡安居",
+    "description": "离开外地回到故乡或旧居。",
+    "modernHint": "适合返乡探亲、整理老家或回家充电。",
+    "category": "home"
+  },
+  {
+    "term": "无",
+    "plainTitle": "无特别忌諱",
+    "description": "当日无特别列举事項。",
+    "modernHint": "照自己舒适的节奏安排即可。",
+    "category": "general"
+  }
+]

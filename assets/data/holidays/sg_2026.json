@@ -1,0 +1,73 @@
+{
+  "region": "SG",
+  "year": 2026,
+  "source": "mom",
+  "items": [
+    {
+      "date": "2026-01-01",
+      "name": "元旦",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-02-17",
+      "name": "農曆新年",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-02-18",
+      "name": "農曆新年",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-03-21",
+      "name": "開齋節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-04-03",
+      "name": "耶穌受難日",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-05-01",
+      "name": "勞動節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-05-27",
+      "name": "哈芝節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-05-31",
+      "name": "衛塞節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-08-09",
+      "name": "國慶日",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-11-08",
+      "name": "屠妖節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-12-25",
+      "name": "聖誕節",
+      "type": "national_holiday",
+      "isOffDay": true
+    }
+  ]
+}

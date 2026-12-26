@@ -29,7 +29,7 @@ class HolidayItem {
       );
 }
 
-/// 離線優先靜態假日與宗教節慶倉儲（缺失年份自動降級不崩潰）
+/// 離線優先多區域假日與宗教節慶倉儲（缺失年份自動降級不崩潰）
 class HolidayRepository {
   static final Map<String, List<HolidayItem>> _yearCache = {};
   static List<FestivalItem>? _festivalCache;
@@ -48,10 +48,29 @@ class HolidayRepository {
       _yearCache[key] = list;
       return list;
     } catch (_) {
-      // 該年度假日 JSON 尚未收錄時靜默降級回空陣列，不阻擋曆法渲染
       _yearCache[key] = const [];
       return const [];
     }
+  }
+
+  /// 合併主要區域與附加區域假日（依日期分組，主區域排前）
+  static Future<Map<String, List<HolidayItem>>> loadMergedByDate({
+    required String primaryRegion,
+    required Set<String> additionalRegions,
+    required int year,
+  }) async {
+    final merged = <String, List<HolidayItem>>{};
+    final order = [
+      primaryRegion,
+      ...additionalRegions.where((r) => r != primaryRegion),
+    ];
+    for (final region in order) {
+      final list = await loadHolidays(region, year);
+      for (final h in list) {
+        merged.putIfAbsent(h.date, () => []).add(h);
+      }
+    }
+    return merged;
   }
 
   static Future<Set<String>> offDaySet(String region, int year) async {

@@ -21,17 +21,19 @@
 
 ## Phase 2：效率工具、在地化與跨世代功能（P0～P1）
 
-- [x] **假日資料與轉檔腳本**：已撰寫 `tools/convert_dgpa_holidays.dart`，並建立 `assets/data/holidays/manifest.json`、`tw_2026.json`、`tw_2027.json`。
-- [x] **假日倉儲（離線優先）**：已實作 `lib/data/holiday_repository.dart`（靜態 JSON 離線優先＋缺失年份靜默降級）。
-- [x] **連假與請假攻略計算機**：已實作 `lib/core/leave_optimizer.dart` 與 `ToolsPage` UI（自動計算「請 X 休 Y」並附 LINE 攻略複製與單元測試）。
-- [x] **萬能快捷搜尋**：已實作 `lib/core/quick_search_engine.dart` 與搜尋列 UI（國曆日期、下個初一/十五、農曆月日、節慶、節氣、「搬家 週末」）。
-- [x] **大眾版吉日查詢器**：已實作 `lib/core/auspicious_finder.dart` 與 UI（事件、區間、排除生肖、僅週末/假日、LINE 快篩文字輸出）。
-- [x] **8 大宗教節慶與變動算法**：已匯入 63 筆 `assets/data/festivals/religious_festivals.json`，實作 `lib/core/variable_festival_calc.dart`（小月 30→29、閏月不重複、Computus 復活節、感恩節、伊斯蘭曆對照）及單元測試。
-- [x] **節慶分類開關與倒數日**：已在 `SettingsPage` 實作 8 大宗教分類開關（全開／全關）與 `lib/core/countdown_service.dart`（支援釘選頂端）。
-- [x] **自訂節日與極簡手帳／農曆備忘**：已實作 `lib/data/custom_festival_store.dart`（共用 `almanac_custom_festivals_v2` Schema），含單日備忘、重複國農曆日期、JSON 匯出、匯入嚴格驗證與 3 種合併策略。
-- [x] **行事曆匯出引擎**：已實作 `lib/core/ics_exporter.dart`（標準 CRLF `.ics` 產生＋Google Calendar 深連結）；`ToolsPage` 支援一鍵複製 `.ics`。
-- [x] **落款生成器與齋期清單**：已實作 `colophon_formatter.dart`（干支／季月日雅稱一鍵複製）與 `fasting_filter.dart`（初一十五、做牙、天赦日、六齋／十齋日＋`.ics` 匯出）。
-- [x] **Phase 2 單元測試與靜態分析**：`flutter analyze` 零問題、`flutter test` 全綠。
+- [x] **多區域假日資料與轉檔腳本**：已撰寫 `tools/convert_dgpa_holidays.dart`，並建立 `manifest.json`、`tw_2026.json`、`tw_2027.json`、`cn_2026.json`、`hk_2026.json`、`sg_2026.json`、`my_2026.json`。
+- [x] **假日倉儲（主次區域合併）**：已實作 `HolidayRepository.loadMergedByDate()` 與 `SettingsPage` 主要／附加區域切換；`HomePage` 與 `ToolsPage` 即時連動。
+- [ ] **可選 CDN `manifest.json` 靜默增量更新**：目前僅保留 `enableRemoteHolidaySync` 設定欄位與離線降級，尚未實作背景 HTTP 抓檔快取。
+- [x] **連假與請假攻略計算機**：已實作 `leave_optimizer.dart` 與 `ToolsPage` UI（自動依主要區域計算「請 X 休 Y」並附 LINE 攻略複製）。
+- [x] **萬能快捷搜尋**：已實作 `quick_search_engine.dart` 與搜尋列 UI（國曆日期、下個初一/十五、農曆月日、節慶、節氣、「搬家 週末」）。
+- [x] **大眾版吉日查詢器**：已實作 `auspicious_finder.dart` 與 UI（事件、區間、排除生肖、僅週末/假日、LINE 快篩文字、單筆加入 Google 日曆）。
+- [x] **8 大宗教節慶與變動算法**：已匯入 63 筆 `religious_festivals.json`，實作 `variable_festival_calc.dart`（小月 30→29、閏月不重複、Computus 復活節、感恩節、伊斯蘭曆對照）。
+- [x] **系統子分類＋宗教分類開關與倒數日**：已在 `SettingsPage` 實作 7 項系統子分類（國定假日、補班日、初一十五、做牙、節氣、自訂生日紀念日、極簡手帳備忘）與 8 大宗教分類開關（全開／全關），並與 `HomePage`／`CountdownService` 即時連動。
+- [x] **自訂節日與極簡手帳（完整 UI）**：已實作 `custom_festival_store.dart` 與 `ToolsPage` UI（新增／刪除、自訂類別新增與顯示開關、農曆閏月、JSON 匯出下載、JSON 匯入嚴格驗證預覽與 3 種合併策略、月曆格與當日卡同步顯示）。
+- [x] **行事曆匯出分流（Web 實檔下載＋Google 日曆）**：已實作 `ics_exporter.dart`、`ToolsPage` 未來 N 年農曆生日 `.ics` 匯出器與齋期 `.ics` 匯出（Web 直接下載 `.ics`/`.json` 並另開 Google 日曆分頁；原生暫採複製連結/內容 Fallback）。
+- [x] **落款生成器與齋期清單**：已實作 `colophon_formatter.dart` 與 `fasting_filter.dart`。
+- [x] **語系切換與簡體宜忌詞典**：已實作 `SettingsPage` 語系切換（`zh_TW` / `zh_CN` / `auto`）、`main.dart` `MaterialApp.locale` 動態切換與 142 筆 `yi_ji_terms_zh_cn.json`（UI 介面字串 ARB 翻譯待後續視需求補齊）。
+- [ ] **可選原生行事曆／檔案分享外掛**：`add_2_calendar` / `share_plus` / `open_filex`（目前維持零額外原生外掛）。
 
 ---
 

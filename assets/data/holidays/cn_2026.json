@@ -1,0 +1,79 @@
+{
+  "region": "CN",
+  "year": 2026,
+  "source": "public-summary",
+  "items": [
+    {
+      "date": "2026-01-01",
+      "name": "元旦",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-02-16",
+      "name": "除夕",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-02-17",
+      "name": "春節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-02-18",
+      "name": "春節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-02-19",
+      "name": "春節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-04-05",
+      "name": "清明節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-05-01",
+      "name": "勞動節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-06-19",
+      "name": "端午節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-09-25",
+      "name": "中秋節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-10-01",
+      "name": "國慶節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-10-02",
+      "name": "國慶節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2026-10-03",
+      "name": "國慶節",
+      "type": "national_holiday",
+      "isOffDay": true
+    }
+  ]
+}

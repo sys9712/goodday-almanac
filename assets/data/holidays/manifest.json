@@ -11,6 +11,30 @@
         "path": "holidays/tw_2027.json",
         "version": 1
       }
+    },
+    "CN": {
+      "2026": {
+        "path": "holidays/cn_2026.json",
+        "version": 1
+      }
+    },
+    "HK": {
+      "2026": {
+        "path": "holidays/hk_2026.json",
+        "version": 1
+      }
+    },
+    "SG": {
+      "2026": {
+        "path": "holidays/sg_2026.json",
+        "version": 1
+      }
+    },
+    "MY": {
+      "2026": {
+        "path": "holidays/my_2026.json",
+        "version": 1
+      }
     }
   }
 }

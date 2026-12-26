@@ -1,0 +1,34 @@
+import 'dart:js_interop';
+
+import 'package:web/web.dart' as web;
+
+bool saveTextFile({
+  required String filename,
+  required String content,
+  required String mimeType,
+}) {
+  try {
+    final blob = web.Blob(
+      [content.toJS].toJS,
+      web.BlobPropertyBag(type: mimeType),
+    );
+    final url = web.URL.createObjectURL(blob);
+    final anchor = web.HTMLAnchorElement()
+      ..href = url
+      ..download = filename;
+    anchor.click();
+    web.URL.revokeObjectURL(url);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+bool openUrlImpl(String url) {
+  try {
+    web.window.open(url, '_blank');
+    return true;
+  } catch (_) {
+    return false;
+  }
+}

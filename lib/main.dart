@@ -42,10 +42,15 @@ class _GoodDayAppState extends State<GoodDayApp> {
   @override
   Widget build(BuildContext context) {
     final activeTheme = AlmanacTheme.byId(_settings.themeId);
+    final Locale? resolvedLocale = switch (_settings.localeMode) {
+      'zh_CN' => const Locale('zh', 'CN'),
+      'auto' => null,
+      _ => const Locale('zh', 'TW'),
+    };
     return MaterialApp(
       title: '看好日 GoodDay Almanac',
       debugShowCheckedModeBanner: false,
-      locale: const Locale('zh', 'TW'),
+      locale: resolvedLocale,
       supportedLocales: const [
         Locale('zh', 'TW'),
         Locale('zh', 'CN'),

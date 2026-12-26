@@ -43,9 +43,19 @@ void main() {
     expect(s0.splashSeconds, 0);
     expect(s0.weekStartsOnMonday, isTrue);
 
-    final roundTrip = UserSettings.fromJsonString(s0.toJsonString());
+    final roundTrip = UserSettings.fromJsonString(
+      s0.copyWith(
+        localeMode: 'zh_CN',
+        primaryRegion: 'SG',
+        additionalRegions: {'TW', 'HK'},
+      ).toJsonString(),
+    );
     expect(roundTrip.weekStartsOnMonday, isTrue);
     expect(roundTrip.themeId, AlmanacThemeId.sakura);
+    expect(roundTrip.localeMode, 'zh_CN');
+    expect(roundTrip.primaryRegion, 'SG');
+    expect(roundTrip.additionalRegions, {'TW', 'HK'});
+    expect(roundTrip.enabledSystemCategories, contains('national_holiday'));
 
     final sHigh = UserSettings.fromJsonString('{"splashSeconds":99}');
     expect(sHigh.splashSeconds, 5);
