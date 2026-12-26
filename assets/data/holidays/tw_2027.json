@@ -1,0 +1,115 @@
+{
+  "region": "TW",
+  "year": 2027,
+  "source": "dgpa",
+  "items": [
+    {
+      "date": "2027-01-01",
+      "name": "開國紀念日",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-02-05",
+      "name": "農曆除夕",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-02-06",
+      "name": "春節初一",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-02-07",
+      "name": "春節初二",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-02-08",
+      "name": "春節初三",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-02-09",
+      "name": "春節補假",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-02-10",
+      "name": "春節補假",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-02-28",
+      "name": "和平紀念日",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-03-01",
+      "name": "和平紀念日補假",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-04-04",
+      "name": "兒童節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-04-05",
+      "name": "清明節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-04-06",
+      "name": "兒童節補假",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-05-01",
+      "name": "勞動節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-06-09",
+      "name": "端午節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-09-15",
+      "name": "中秋節",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-10-10",
+      "name": "國慶日",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-10-11",
+      "name": "國慶日補假",
+      "type": "national_holiday",
+      "isOffDay": true
+    },
+    {
+      "date": "2027-12-25",
+      "name": "行憲紀念日",
+      "type": "national_holiday",
+      "isOffDay": true
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/variable_festival_calc.dart';
 import '../models/user_settings.dart';
 import '../theme/almanac_themes.dart';
 
@@ -137,6 +138,61 @@ class SettingsPage extends StatelessWidget {
                     onTap: () => onSettingsChanged(
                       settings.copyWith(splashSeconds: sec),
                     ),
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        _sectionCard(
+          context,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text('節慶與信仰顯示', style: tt.titleSmall)),
+                  TextButton(
+                    onPressed: () => onSettingsChanged(
+                      settings.copyWith(
+                        enabledFestivalCategories:
+                            FestivalCategory.values.map((e) => e.key).toSet(),
+                      ),
+                    ),
+                    child: const Text('全開'),
+                  ),
+                  TextButton(
+                    onPressed: () => onSettingsChanged(
+                      settings.copyWith(enabledFestivalCategories: <String>{}),
+                    ),
+                    child: const Text('全關'),
+                  ),
+                ],
+              ),
+              Text('僅作為文化與日期參考標記，可依需求自由開關。', style: tt.bodySmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: FestivalCategory.values.map((cat) {
+                  final on = settings.enabledFestivalCategories.contains(cat.key);
+                  return _SettingChip(
+                    label: cat.label,
+                    selected: on,
+                    onTap: () {
+                      final next = Set<String>.from(
+                        settings.enabledFestivalCategories,
+                      );
+                      if (on) {
+                        next.remove(cat.key);
+                      } else {
+                        next.add(cat.key);
+                      }
+                      onSettingsChanged(
+                        settings.copyWith(enabledFestivalCategories: next),
+                      );
+                    },
                   );
                 }).toList(),
               ),

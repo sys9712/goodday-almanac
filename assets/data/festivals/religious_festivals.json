@@ -1,0 +1,545 @@
+[
+  {
+    "id": "buddhism_maitreya_birthday",
+    "category": "buddhism",
+    "name": "彌勒菩薩聖誕",
+    "calendar": "lunar",
+    "month": 1,
+    "day": 1,
+    "note": "正月初一，佛教尊奉之當來下生彌勒尊佛聖誕"
+  },
+  {
+    "id": "buddhism_guanyin_birthday",
+    "category": "buddhism",
+    "name": "觀音菩薩聖誕",
+    "calendar": "lunar",
+    "month": 2,
+    "day": 19,
+    "note": "觀世音菩薩三大紀念日之一"
+  },
+  {
+    "id": "buddhism_samantabhadra_birthday",
+    "category": "buddhism",
+    "name": "普賢菩薩聖誕",
+    "calendar": "lunar",
+    "month": 2,
+    "day": 21,
+    "note": "象徵大行願的普賢菩薩聖誕"
+  },
+  {
+    "id": "buddhism_manjushri_birthday",
+    "category": "buddhism",
+    "name": "文殊菩薩聖誕",
+    "calendar": "lunar",
+    "month": 4,
+    "day": 4,
+    "note": "象徵大智慧的文殊師利菩薩聖誕"
+  },
+  {
+    "id": "buddhism_vesak",
+    "category": "buddhism",
+    "name": "浴佛節（釋迦牟尼佛誕辰）",
+    "calendar": "lunar",
+    "month": 4,
+    "day": 8,
+    "note": "佛教重要節慶，寺院常舉行浴佛法會"
+  },
+  {
+    "id": "buddhism_guanyin_enlightenment",
+    "category": "buddhism",
+    "name": "觀音菩薩成道日",
+    "calendar": "lunar",
+    "month": 6,
+    "day": 19,
+    "note": "觀世音菩薩三大紀念日之一"
+  },
+  {
+    "id": "buddhism_ullambana",
+    "category": "buddhism",
+    "name": "盂蘭盆節（佛歡喜日）",
+    "calendar": "lunar",
+    "month": 7,
+    "day": 15,
+    "note": "僧眾結夏安居圓滿日，佛教重視孝親報恩"
+  },
+  {
+    "id": "buddhism_ksitigarbha_birthday",
+    "category": "buddhism",
+    "name": "地藏王菩薩聖誕",
+    "calendar": "lunar",
+    "month": 7,
+    "day": 30,
+    "note": "若當月為小月（29日），多提前於七月廿九紀念"
+  },
+  {
+    "id": "buddhism_guanyin_renunciation",
+    "category": "buddhism",
+    "name": "觀音菩薩出家日",
+    "calendar": "lunar",
+    "month": 9,
+    "day": 19,
+    "note": "觀世音菩薩三大紀念日之一"
+  },
+  {
+    "id": "buddhism_medicine_buddha",
+    "category": "buddhism",
+    "name": "藥師佛聖誕",
+    "calendar": "lunar",
+    "month": 9,
+    "day": 30,
+    "note": "若當月為小月（29日），多提前於九月廿九紀念"
+  },
+  {
+    "id": "buddhism_amitabha_birthday",
+    "category": "buddhism",
+    "name": "阿彌陀佛聖誕",
+    "calendar": "lunar",
+    "month": 11,
+    "day": 17,
+    "note": "西方極樂世界阿彌陀佛聖誕"
+  },
+  {
+    "id": "buddhism_bodhi_day",
+    "category": "buddhism",
+    "name": "臘八節（佛陀成道日）",
+    "calendar": "lunar",
+    "month": 12,
+    "day": 8,
+    "note": "釋迦牟尼佛成道紀念日，寺院多有施臘八粥習俗"
+  },
+  {
+    "id": "taoism_tiangong",
+    "category": "taoism",
+    "name": "天公生（玉皇大帝萬壽）",
+    "calendar": "lunar",
+    "month": 1,
+    "day": 9,
+    "note": "道教重要大典，常見初八深夜至初九凌晨祭拜"
+  },
+  {
+    "id": "taoism_shangyuan",
+    "category": "taoism",
+    "name": "上元節（天官大帝聖誕）",
+    "calendar": "lunar",
+    "month": 1,
+    "day": 15,
+    "note": "三元節之一，天官賜福"
+  },
+  {
+    "id": "taoism_laozi_birthday",
+    "category": "taoism",
+    "name": "太上老君聖誕",
+    "calendar": "lunar",
+    "month": 2,
+    "day": 15,
+    "note": "道教三清之一道德天尊（老子）聖誕"
+  },
+  {
+    "id": "taoism_xuantian_birthday",
+    "category": "taoism",
+    "name": "玄天上帝聖誕",
+    "calendar": "lunar",
+    "month": 3,
+    "day": 3,
+    "note": "北極玄天上帝（上帝公）聖誕"
+  },
+  {
+    "id": "taoism_baosheng_birthday",
+    "category": "taoism",
+    "name": "保生大帝聖誕",
+    "calendar": "lunar",
+    "month": 3,
+    "day": 15,
+    "note": "醫藥之神大道公聖誕"
+  },
+  {
+    "id": "taoism_lu_dongbin",
+    "category": "taoism",
+    "name": "孚佑帝君聖誕（呂仙祖）",
+    "calendar": "lunar",
+    "month": 4,
+    "day": 14,
+    "note": "純陽祖師呂洞賓聖誕"
+  },
+  {
+    "id": "taoism_zhang_tianshi",
+    "category": "taoism",
+    "name": "張天師聖誕",
+    "calendar": "lunar",
+    "month": 5,
+    "day": 18,
+    "note": "正一派祖師張道陵天師聖誕"
+  },
+  {
+    "id": "taoism_zhongyuan",
+    "category": "taoism",
+    "name": "中元節（地官大帝聖誕）",
+    "calendar": "lunar",
+    "month": 7,
+    "day": 15,
+    "note": "三元節之一，地官赦罪，民間同步舉行普渡"
+  },
+  {
+    "id": "taoism_doumu_birthday",
+    "category": "taoism",
+    "name": "斗姥元君聖誕",
+    "calendar": "lunar",
+    "month": 9,
+    "day": 9,
+    "note": "北斗眾星之母斗姥元君聖誕"
+  },
+  {
+    "id": "taoism_xiayuan",
+    "category": "taoism",
+    "name": "下元節（水官大帝聖誕）",
+    "calendar": "lunar",
+    "month": 10,
+    "day": 15,
+    "note": "三元節之一，水官解厄"
+  },
+  {
+    "id": "folk_welcome_gods",
+    "category": "folk",
+    "name": "接神日",
+    "calendar": "lunar",
+    "month": 1,
+    "day": 4,
+    "note": "恭迎灶神與眾神返回人間"
+  },
+  {
+    "id": "folk_welcome_wealth",
+    "category": "folk",
+    "name": "迎財神（破五節）",
+    "calendar": "lunar",
+    "month": 1,
+    "day": 5,
+    "note": "店家常見開市迎財神習俗"
+  },
+  {
+    "id": "folk_touya_earth_god",
+    "category": "folk",
+    "name": "頭牙（土地公聖誕）",
+    "calendar": "lunar",
+    "month": 2,
+    "day": 2,
+    "note": "福德正神聖誕，商家一年中首次做牙"
+  },
+  {
+    "id": "folk_wenchang_birthday",
+    "category": "folk",
+    "name": "文昌帝君聖誕",
+    "calendar": "lunar",
+    "month": 2,
+    "day": 3,
+    "note": "考生與學子常參拜祈求功名順遂"
+  },
+  {
+    "id": "folk_mazu_birthday",
+    "category": "folk",
+    "name": "媽祖聖誕",
+    "calendar": "lunar",
+    "month": 3,
+    "day": 23,
+    "note": "台灣民間重要慶典，三月瘋媽祖繞境活動"
+  },
+  {
+    "id": "folk_xia_hai_city_god",
+    "category": "folk",
+    "name": "霞海城隍爺聖誕",
+    "calendar": "lunar",
+    "month": 5,
+    "day": 13,
+    "note": "台北大稻埕等地區重要民俗慶典"
+  },
+  {
+    "id": "folk_guandi_birthday",
+    "category": "folk",
+    "name": "關聖帝君聖誕",
+    "calendar": "lunar",
+    "month": 6,
+    "day": 24,
+    "note": "武財神關公聖誕，受警界與商界敬奉"
+  },
+  {
+    "id": "folk_ghost_gate_open",
+    "category": "folk",
+    "name": "開鬼門",
+    "calendar": "lunar",
+    "month": 7,
+    "day": 1,
+    "note": "農曆七月初一，民俗普渡祭祀月開始"
+  },
+  {
+    "id": "folk_qixi_qiniangma",
+    "category": "folk",
+    "name": "七娘媽生（七夕）",
+    "calendar": "lunar",
+    "month": 7,
+    "day": 7,
+    "note": "孩童守護神七星娘娘聖誕，有做十六歲習俗"
+  },
+  {
+    "id": "folk_ghost_gate_close",
+    "category": "folk",
+    "name": "關鬼門",
+    "calendar": "lunar",
+    "month": 7,
+    "day": 30,
+    "note": "農曆七月最後一日，小月則為七月廿九"
+  },
+  {
+    "id": "folk_moon_elder_birthday",
+    "category": "folk",
+    "name": "月老星君聖誕",
+    "calendar": "lunar",
+    "month": 8,
+    "day": 15,
+    "note": "中秋節同日，祈求姻緣之神聖誕"
+  },
+  {
+    "id": "folk_third_prince",
+    "category": "folk",
+    "name": "中壇元帥聖誕（三太子）",
+    "calendar": "lunar",
+    "month": 9,
+    "day": 9,
+    "note": "重陽節同日，哪吒三太子聖誕"
+  },
+  {
+    "id": "folk_weiya",
+    "category": "folk",
+    "name": "尾牙",
+    "calendar": "lunar",
+    "month": 12,
+    "day": 16,
+    "note": "一年最後一次做牙，祭拜土地公感謝庇佑"
+  },
+  {
+    "id": "folk_send_gods",
+    "category": "folk",
+    "name": "送神日",
+    "calendar": "lunar",
+    "month": 12,
+    "day": 24,
+    "note": "送灶神與眾神返天庭述職，並開始清屯大掃除"
+  },
+  {
+    "id": "yikuantao_spring_ceremony",
+    "category": "yikuantao",
+    "name": "春季大典（老母大典）",
+    "calendar": "lunar",
+    "month": 3,
+    "day": 15,
+    "note": "一貫道四大季典之一，祭祀無極老母"
+  },
+  {
+    "id": "yikuantao_summer_ceremony",
+    "category": "yikuantao",
+    "name": "夏季大典（老母大典）",
+    "calendar": "lunar",
+    "month": 6,
+    "day": 15,
+    "note": "一貫道四大季典之一，祭祀無極老母"
+  },
+  {
+    "id": "yikuantao_autumn_ceremony",
+    "category": "yikuantao",
+    "name": "秋季大典（老母大典）",
+    "calendar": "lunar",
+    "month": 9,
+    "day": 15,
+    "note": "一貫道四大季典之一，祭祀無極老母"
+  },
+  {
+    "id": "yikuantao_winter_ceremony",
+    "category": "yikuantao",
+    "name": "冬季大典（老母大典）",
+    "calendar": "lunar",
+    "month": 11,
+    "day": 15,
+    "note": "一貫道四大季典之一，祭祀無極老母"
+  },
+  {
+    "id": "yikuantao_shizun_memorial",
+    "category": "yikuantao",
+    "name": "師尊成道紀念日",
+    "calendar": "lunar",
+    "month": 8,
+    "day": 15,
+    "note": "天然古佛成道紀念日"
+  },
+  {
+    "id": "yikuantao_shimu_memorial",
+    "category": "yikuantao",
+    "name": "師母成道紀念日",
+    "calendar": "lunar",
+    "month": 2,
+    "day": 23,
+    "note": "中華聖母成道紀念日"
+  },
+  {
+    "id": "christianity_palm_sunday",
+    "category": "christianity",
+    "name": "棕枝主日",
+    "calendar": "variable",
+    "note": "復活節前一週日，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "christianity_good_friday",
+    "category": "christianity",
+    "name": "受難日",
+    "calendar": "variable",
+    "note": "復活節前兩天禮拜五，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "christianity_easter",
+    "category": "christianity",
+    "name": "復活節",
+    "calendar": "variable",
+    "note": "春分月圓後首個主日，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "christianity_pentecost",
+    "category": "christianity",
+    "name": "聖靈降臨節",
+    "calendar": "variable",
+    "note": "復活節後第50天，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "christianity_reformation_day",
+    "category": "christianity",
+    "name": "宗教改革紀念日",
+    "calendar": "solar",
+    "month": 10,
+    "day": 31,
+    "note": "紀念馬丁路德提出九十五條論綱"
+  },
+  {
+    "id": "christianity_thanksgiving",
+    "category": "christianity",
+    "name": "感恩節",
+    "calendar": "variable",
+    "note": "11月第四個星期四，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "christianity_christmas",
+    "category": "christianity",
+    "name": "聖誕節",
+    "calendar": "solar",
+    "month": 12,
+    "day": 25,
+    "note": "慶祝耶穌基督降生之節慶"
+  },
+  {
+    "id": "catholicism_epiphany",
+    "category": "catholicism",
+    "name": "主顯節",
+    "calendar": "solar",
+    "month": 1,
+    "day": 6,
+    "note": "紀念耶穌顯現給世人（賢士朝拜）"
+  },
+  {
+    "id": "catholicism_ash_wednesday",
+    "category": "catholicism",
+    "name": "聖灰禮儀日",
+    "calendar": "variable",
+    "note": "四旬期開始首日，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "catholicism_ascension",
+    "category": "catholicism",
+    "name": "耶穌升天節",
+    "calendar": "variable",
+    "note": "復活節後第40天（或其後主日），日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "catholicism_assumption",
+    "category": "catholicism",
+    "name": "聖母蒙召升天節",
+    "calendar": "solar",
+    "month": 8,
+    "day": 15,
+    "note": "天主教四大聖母節日之一"
+  },
+  {
+    "id": "catholicism_all_saints",
+    "category": "catholicism",
+    "name": "諸聖節",
+    "calendar": "solar",
+    "month": 11,
+    "day": 1,
+    "note": "紀念所有在天國的聖人聖女"
+  },
+  {
+    "id": "catholicism_all_souls",
+    "category": "catholicism",
+    "name": "追思已亡節",
+    "calendar": "solar",
+    "month": 11,
+    "day": 2,
+    "note": "天主教為煉獄靈魂祈禱之日"
+  },
+  {
+    "id": "catholicism_immaculate_conception",
+    "category": "catholicism",
+    "name": "聖母無染原罪節",
+    "calendar": "solar",
+    "month": 12,
+    "day": 8,
+    "note": "紀念聖母瑪利亞自受孕之始無原罪"
+  },
+  {
+    "id": "catholicism_christmas",
+    "category": "catholicism",
+    "name": "聖誕節（主降生節）",
+    "calendar": "solar",
+    "month": 12,
+    "day": 25,
+    "note": "天主教四大節慶之一"
+  },
+  {
+    "id": "islam_ramadan_start",
+    "category": "islam",
+    "name": "齋戒月開始",
+    "calendar": "variable",
+    "note": "伊斯蘭曆9月1日，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "islam_eid_al_fitr",
+    "category": "islam",
+    "name": "開齋節",
+    "calendar": "variable",
+    "note": "伊斯蘭曆10月1日，標誌齋月結束，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "islam_eid_al_adha",
+    "category": "islam",
+    "name": "古爾邦節（宰牲節）",
+    "calendar": "variable",
+    "note": "伊斯蘭曆12月10日，朝覲期重要節日，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "islam_mawlid",
+    "category": "islam",
+    "name": "聖紀節",
+    "calendar": "variable",
+    "note": "伊斯蘭曆3月12日，紀念先知穆罕默德誕辰，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "islam_new_year",
+    "category": "islam",
+    "name": "伊斯蘭新年",
+    "calendar": "variable",
+    "note": "伊斯蘭曆1月1日，日期依當年曆法推算，建議搭配 year_overrides"
+  },
+  {
+    "id": "other_confucius_birthday",
+    "category": "other",
+    "name": "孔子誕辰紀念日（教師節）",
+    "calendar": "solar",
+    "month": 9,
+    "day": 28,
+    "note": "各地孔廟舉行釋奠典禮"
+  }
+]

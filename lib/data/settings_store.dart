@@ -11,7 +11,7 @@ class SettingsStore {
       final prefs = await SharedPreferences.getInstance();
       return UserSettings.fromJsonString(prefs.getString(_settingsKey));
     } catch (_) {
-      return const UserSettings();
+      return UserSettings();
     }
   }
 

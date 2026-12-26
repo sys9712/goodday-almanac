@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../core/variable_festival_calc.dart';
 import '../theme/almanac_themes.dart';
 
 /// 三段字體縮放係數
@@ -22,23 +23,32 @@ class UserSettings {
   static const int minSplashSeconds = 0;
   static const int maxSplashSeconds = 5;
 
+  static Set<String> defaultEnabledFestivals() => {
+        for (final c in FestivalCategory.values)
+          if (c.defaultEnabled) c.key,
+      };
+
   final AlmanacThemeId themeId;
   final AlmanacFontScale fontScale;
   final int splashSeconds;
   final bool weekStartsOnMonday;
+  final Set<String> enabledFestivalCategories;
 
-  const UserSettings({
+  UserSettings({
     this.themeId = AlmanacThemeId.paper,
     this.fontScale = AlmanacFontScale.normal,
     this.splashSeconds = defaultSplashSeconds,
     this.weekStartsOnMonday = false,
-  });
+    Set<String>? enabledFestivalCategories,
+  }) : enabledFestivalCategories =
+            enabledFestivalCategories ?? defaultEnabledFestivals();
 
   UserSettings copyWith({
     AlmanacThemeId? themeId,
     AlmanacFontScale? fontScale,
     int? splashSeconds,
     bool? weekStartsOnMonday,
+    Set<String>? enabledFestivalCategories,
   }) {
     return UserSettings(
       themeId: themeId ?? this.themeId,
@@ -46,6 +56,8 @@ class UserSettings {
       splashSeconds: (splashSeconds ?? this.splashSeconds)
           .clamp(minSplashSeconds, maxSplashSeconds),
       weekStartsOnMonday: weekStartsOnMonday ?? this.weekStartsOnMonday,
+      enabledFestivalCategories:
+          enabledFestivalCategories ?? this.enabledFestivalCategories,
     );
   }
 
@@ -54,19 +66,24 @@ class UserSettings {
         'fontScale': fontScale.name,
         'splashSeconds': splashSeconds.clamp(minSplashSeconds, maxSplashSeconds),
         'weekStartsOnMonday': weekStartsOnMonday,
+        'enabledFestivalCategories': enabledFestivalCategories.toList()..sort(),
       };
 
   String toJsonString() => jsonEncode(toJson());
 
   /// 向下相容舊版資料（自動忽略已移除的 profileMode 欄位）
   static UserSettings fromJsonString(String? raw) {
-    if (raw == null || raw.isEmpty) return const UserSettings();
+    if (raw == null || raw.isEmpty) return UserSettings();
     try {
       final map = jsonDecode(raw) as Map<String, dynamic>;
       final rawSplash = map['splashSeconds'];
       final splash = rawSplash is int
           ? rawSplash.clamp(minSplashSeconds, maxSplashSeconds)
           : defaultSplashSeconds;
+      final rawCats = map['enabledFestivalCategories'];
+      final cats = rawCats is List
+          ? rawCats.whereType<String>().toSet()
+          : defaultEnabledFestivals();
       return UserSettings(
         themeId: AlmanacThemeId.values.firstWhere(
           (e) => e.name == map['themeId'],
@@ -78,9 +95,10 @@ class UserSettings {
         ),
         splashSeconds: splash,
         weekStartsOnMonday: map['weekStartsOnMonday'] == true,
+        enabledFestivalCategories: cats,
       );
     } catch (_) {
-      return const UserSettings();
+      return UserSettings();
     }
   }
 }

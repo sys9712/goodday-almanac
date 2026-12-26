@@ -19,11 +19,16 @@ void main() {
   });
 
   test('defaults to paper theme, normal font, 3s splash, and Sunday start', () {
-    const s = UserSettings();
+    final s = UserSettings();
     expect(s.themeId, AlmanacThemeId.paper);
     expect(s.fontScale, AlmanacFontScale.normal);
     expect(s.splashSeconds, 3);
     expect(s.weekStartsOnMonday, isFalse);
+    expect(
+      s.enabledFestivalCategories,
+      containsAll(['buddhism', 'taoism', 'folk']),
+    );
+    expect(s.enabledFestivalCategories.contains('islam'), isFalse);
   });
 
   test('serializes weekStartsOnMonday, clamps splashSeconds, ignores profileMode', () {

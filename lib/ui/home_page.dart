@@ -10,6 +10,7 @@ import '../models/user_settings.dart';
 import '../theme/almanac_themes.dart';
 import '../utils/tray_sync.dart';
 import 'settings_page.dart';
+import 'tools_page.dart';
 
 class HomePage extends StatefulWidget {
   final UserSettings settings;
@@ -773,9 +774,9 @@ class _HomePageState extends State<HomePage> {
       }
     } else if (index == 1) {
       _selectDate(DateTime.now());
-    } else if (index == 2) {
+    } else if (index == 2 || index == 3) {
       HapticFeedback.lightImpact();
-      setState(() => _tabIndex = 2);
+      setState(() => _tabIndex = index);
     }
   }
 
@@ -979,13 +980,17 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(width: 10),
             Text(
-              _tabIndex == 2 ? '設定' : '看好日',
+              _tabIndex == 3
+                  ? '設定'
+                  : _tabIndex == 2
+                      ? '工具'
+                      : '看好日',
               style: const TextStyle(
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.0,
               ),
             ),
-            if (_tabIndex != 2) ...[
+            if (_tabIndex == 0) ...[
               const SizedBox(width: 8),
               Text(
                 'GoodDay',
@@ -1003,12 +1008,18 @@ class _HomePageState extends State<HomePage> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: _tabIndex == 2
+            child: _tabIndex == 3
                 ? SettingsPage(
                     settings: widget.settings,
                     onSettingsChanged: widget.onSettingsChanged,
                   )
-                : _buildCalendarTab(),
+                : _tabIndex == 2
+                    ? ToolsPage(
+                        selectedDay: _almanac,
+                        settings: widget.settings,
+                        onJumpToDate: (date) => _selectDate(date),
+                      )
+                    : _buildCalendarTab(),
           ),
         ),
       ),
@@ -1031,6 +1042,11 @@ class _HomePageState extends State<HomePage> {
               icon: Icon(Icons.today_outlined),
               selectedIcon: Icon(Icons.today),
               label: '回到今天',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.grid_view_outlined),
+              selectedIcon: Icon(Icons.grid_view_rounded),
+              label: '工具',
             ),
             NavigationDestination(
               icon: Icon(Icons.tune_outlined),
