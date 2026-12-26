@@ -8,23 +8,30 @@
 
 - **中文名**：看好日
 - **英文名**：GoodDay Almanac（簡稱 **GoodDay**）
-- **技術棧**：純 Flutter (Dart) + `lunar`（零第三方依賴）+ `shared_preferences`
+- **技術棧**：純 Flutter (Dart) + `lunar`（零第三方依賴）+ `shared_preferences` + `web`
 - **絕對紅線**：無命理算命、無卜卦、無會員登入、無廣告追蹤、零 GPS 定位權限
+
+## 主要功能
+- **萬年曆與黃曆（1900–2100）**：雙向國農曆跳轉（含閏月）、國定假日／補班日細線框標示、今天農曆高亮、十二時辰吉凶（一行兩列＋明細＋詞解返回不跳頂層）
+- **十二套四字主題**：8 套亮色 + 4 套暗色（獨立列於最下方）、可調字級、開機底圖頁（0–5 秒）、每週起始日（週日／週一）
+- **工具中心**：萬能快捷搜尋、吉日查詢（含 Google 日曆）、連假請假攻略、拜拜齋期 `.ics`、自訂手帳／JSON 匯入預覽、跨年農曆 `.ics` 匯出、戶外日出落與潮汐、年代換算、IG／LINE 美圖分享卡
+- **獨立書畫落款產生器**：依離線 `calligraphy_colophon_time.json` 支援 4 種風格、6 種日期記法、分類式月份／季節雅稱、月相「晦」與小月除夕自動對應、直排（右→左）與橫排預覽、署名印章、多種組合一覽與偏好記憶
 
 ## 圖示資產
 - **App Icon（彩色）**：`assets/icons/app_icon_*.png`
 - **Tray Icon（純單色、無雜色點）**：`assets/icons/tray_icon_dark_*.png`（淺色列）與 `assets/icons/tray_icon_light_*.png`（深色列）
 
-## 規格文件（v2.0）
+## 規格文件
 - [CLAUDE.md](CLAUDE.md) — AI 開發規範與體積/效能預算
-- [docs/PRD.md](docs/PRD.md) — 產品需求與跨世代雙預設模式
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 系統架構、ADR-001 與四套主題 Design Tokens
-- [docs/TASKS.md](docs/TASKS.md) — Phase 1～3 開發與驗收清單
+- [docs/PRD.md](docs/PRD.md) — 產品需求與功能規格
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 系統架構、ADR-001 與主題 Design Tokens
+- [docs/TASKS.md](docs/TASKS.md) — Phase 1～3 與擴充功能開發與驗收清單
 - [docs/DATA_SPEC.md](docs/DATA_SPEC.md) — 靜態資料 Schema 與 8 大宗教節慶預設種子
 
 ## 開發指令
 ```bash
 flutter pub get
-flutter analyze
-flutter test
+flutter analyze   # 0 issues
+flutter test      # 27/27 passed
 ```
+
