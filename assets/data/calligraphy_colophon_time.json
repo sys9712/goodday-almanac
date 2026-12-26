@@ -1,0 +1,951 @@
+{
+  "meta": {
+    "name": "書畫落款時間資料表",
+    "version": "1.0.0",
+    "locale": "zh-Hant-TW",
+    "source": "shufazidian.com (書法落款時間全表) - 已修正干支錯字與罕字",
+    "description": "供 Flutter / Dart 離線查表與書畫落款時間產生器使用"
+  },
+  "stems": [
+    "甲",
+    "乙",
+    "丙",
+    "丁",
+    "戊",
+    "己",
+    "庚",
+    "辛",
+    "壬",
+    "癸"
+  ],
+  "branches": [
+    "子",
+    "丑",
+    "寅",
+    "卯",
+    "辰",
+    "巳",
+    "午",
+    "未",
+    "申",
+    "酉",
+    "戌",
+    "亥"
+  ],
+  "sexagenaryCycle": [
+    {
+      "index": 1,
+      "ganzhi": "甲子"
+    },
+    {
+      "index": 2,
+      "ganzhi": "乙丑"
+    },
+    {
+      "index": 3,
+      "ganzhi": "丙寅"
+    },
+    {
+      "index": 4,
+      "ganzhi": "丁卯"
+    },
+    {
+      "index": 5,
+      "ganzhi": "戊辰"
+    },
+    {
+      "index": 6,
+      "ganzhi": "己巳"
+    },
+    {
+      "index": 7,
+      "ganzhi": "庚午"
+    },
+    {
+      "index": 8,
+      "ganzhi": "辛未"
+    },
+    {
+      "index": 9,
+      "ganzhi": "壬申"
+    },
+    {
+      "index": 10,
+      "ganzhi": "癸酉"
+    },
+    {
+      "index": 11,
+      "ganzhi": "甲戌"
+    },
+    {
+      "index": 12,
+      "ganzhi": "乙亥"
+    },
+    {
+      "index": 13,
+      "ganzhi": "丙子"
+    },
+    {
+      "index": 14,
+      "ganzhi": "丁丑"
+    },
+    {
+      "index": 15,
+      "ganzhi": "戊寅"
+    },
+    {
+      "index": 16,
+      "ganzhi": "己卯"
+    },
+    {
+      "index": 17,
+      "ganzhi": "庚辰"
+    },
+    {
+      "index": 18,
+      "ganzhi": "辛巳"
+    },
+    {
+      "index": 19,
+      "ganzhi": "壬午"
+    },
+    {
+      "index": 20,
+      "ganzhi": "癸未"
+    },
+    {
+      "index": 21,
+      "ganzhi": "甲申"
+    },
+    {
+      "index": 22,
+      "ganzhi": "乙酉"
+    },
+    {
+      "index": 23,
+      "ganzhi": "丙戌"
+    },
+    {
+      "index": 24,
+      "ganzhi": "丁亥"
+    },
+    {
+      "index": 25,
+      "ganzhi": "戊子"
+    },
+    {
+      "index": 26,
+      "ganzhi": "己丑"
+    },
+    {
+      "index": 27,
+      "ganzhi": "庚寅"
+    },
+    {
+      "index": 28,
+      "ganzhi": "辛卯"
+    },
+    {
+      "index": 29,
+      "ganzhi": "壬辰"
+    },
+    {
+      "index": 30,
+      "ganzhi": "癸巳"
+    },
+    {
+      "index": 31,
+      "ganzhi": "甲午"
+    },
+    {
+      "index": 32,
+      "ganzhi": "乙未"
+    },
+    {
+      "index": 33,
+      "ganzhi": "丙申"
+    },
+    {
+      "index": 34,
+      "ganzhi": "丁酉"
+    },
+    {
+      "index": 35,
+      "ganzhi": "戊戌"
+    },
+    {
+      "index": 36,
+      "ganzhi": "己亥"
+    },
+    {
+      "index": 37,
+      "ganzhi": "庚子"
+    },
+    {
+      "index": 38,
+      "ganzhi": "辛丑"
+    },
+    {
+      "index": 39,
+      "ganzhi": "壬寅"
+    },
+    {
+      "index": 40,
+      "ganzhi": "癸卯"
+    },
+    {
+      "index": 41,
+      "ganzhi": "甲辰"
+    },
+    {
+      "index": 42,
+      "ganzhi": "乙巳"
+    },
+    {
+      "index": 43,
+      "ganzhi": "丙午"
+    },
+    {
+      "index": 44,
+      "ganzhi": "丁未"
+    },
+    {
+      "index": 45,
+      "ganzhi": "戊申"
+    },
+    {
+      "index": 46,
+      "ganzhi": "己酉"
+    },
+    {
+      "index": 47,
+      "ganzhi": "庚戌"
+    },
+    {
+      "index": 48,
+      "ganzhi": "辛亥"
+    },
+    {
+      "index": 49,
+      "ganzhi": "壬子"
+    },
+    {
+      "index": 50,
+      "ganzhi": "癸丑"
+    },
+    {
+      "index": 51,
+      "ganzhi": "甲寅"
+    },
+    {
+      "index": 52,
+      "ganzhi": "乙卯"
+    },
+    {
+      "index": 53,
+      "ganzhi": "丙辰"
+    },
+    {
+      "index": 54,
+      "ganzhi": "丁巳"
+    },
+    {
+      "index": 55,
+      "ganzhi": "戊午"
+    },
+    {
+      "index": 56,
+      "ganzhi": "己未"
+    },
+    {
+      "index": 57,
+      "ganzhi": "庚申"
+    },
+    {
+      "index": 58,
+      "ganzhi": "辛酉"
+    },
+    {
+      "index": 59,
+      "ganzhi": "壬戌"
+    },
+    {
+      "index": 60,
+      "ganzhi": "癸亥"
+    }
+  ],
+  "seasons": [
+    {
+      "key": "spring",
+      "name": "春",
+      "lunarMonths": [
+        1,
+        2,
+        3
+      ],
+      "orderNames": [
+        "孟春",
+        "仲春",
+        "季春"
+      ],
+      "aliases": [
+        "陽春",
+        "芳春",
+        "青陽",
+        "豔陽",
+        "陽中",
+        "三春",
+        "九春"
+      ]
+    },
+    {
+      "key": "summer",
+      "name": "夏",
+      "lunarMonths": [
+        4,
+        5,
+        6
+      ],
+      "orderNames": [
+        "孟夏",
+        "仲夏",
+        "季夏"
+      ],
+      "aliases": [
+        "朱夏",
+        "朱明",
+        "昊天",
+        "長嬴",
+        "三夏",
+        "九夏"
+      ]
+    },
+    {
+      "key": "autumn",
+      "name": "秋",
+      "lunarMonths": [
+        7,
+        8,
+        9
+      ],
+      "orderNames": [
+        "孟秋",
+        "仲秋",
+        "季秋"
+      ],
+      "aliases": [
+        "素秋",
+        "金秋",
+        "商秋",
+        "商節",
+        "素商",
+        "素節",
+        "金天",
+        "高商",
+        "三秋",
+        "九秋"
+      ]
+    },
+    {
+      "key": "winter",
+      "name": "冬",
+      "lunarMonths": [
+        10,
+        11,
+        12
+      ],
+      "orderNames": [
+        "孟冬",
+        "仲冬",
+        "季冬"
+      ],
+      "aliases": [
+        "寒冬",
+        "安寧",
+        "玄英",
+        "三冬",
+        "九冬"
+      ]
+    }
+  ],
+  "months": [
+    {
+      "month": 1,
+      "name": "正月",
+      "seasonOrder": "孟春",
+      "yuejian": "寅月",
+      "twelvePitch": "太簇",
+      "aliases": [
+        "正月",
+        "端月",
+        "初月",
+        "征月",
+        "早月",
+        "太月",
+        "揚月",
+        "陬月",
+        "十三月",
+        "春陽",
+        "初陽",
+        "首陽",
+        "孟陽",
+        "孟陬",
+        "肇春",
+        "端春",
+        "初春",
+        "早春",
+        "上春",
+        "新正",
+        "月正",
+        "開歲",
+        "發歲",
+        "肇歲",
+        "三之日"
+      ]
+    },
+    {
+      "month": 2,
+      "name": "二月",
+      "seasonOrder": "仲春",
+      "yuejian": "卯月",
+      "twelvePitch": "夾鐘",
+      "aliases": [
+        "如月",
+        "杏月",
+        "麗月",
+        "令月",
+        "仲陽",
+        "四之日",
+        "仲鐘",
+        "大壯",
+        "酣春"
+      ]
+    },
+    {
+      "month": 3,
+      "name": "三月",
+      "seasonOrder": "季春",
+      "yuejian": "辰月",
+      "twelvePitch": "姑洗",
+      "aliases": [
+        "蠶月",
+        "桃月",
+        "桃浪",
+        "花月",
+        "嘉月",
+        "夬月",
+        "禊月",
+        "桐月",
+        "三春",
+        "暮春",
+        "晚春",
+        "杪春",
+        "末春",
+        "雩風"
+      ]
+    },
+    {
+      "month": 4,
+      "name": "四月",
+      "seasonOrder": "孟夏",
+      "yuejian": "巳月",
+      "twelvePitch": "中呂",
+      "aliases": [
+        "乏月",
+        "槐月",
+        "仲月",
+        "麥月",
+        "清和月",
+        "陰月",
+        "余月",
+        "槐夏",
+        "首夏",
+        "初夏",
+        "維夏",
+        "正陽",
+        "純陽",
+        "麥候"
+      ]
+    },
+    {
+      "month": 5,
+      "name": "五月",
+      "seasonOrder": "仲夏",
+      "yuejian": "午月",
+      "twelvePitch": null,
+      "aliases": [
+        "蒲月",
+        "榴月",
+        "皋月",
+        "惡月",
+        "鬱蒸",
+        "小刑",
+        "鳴蜩"
+      ]
+    },
+    {
+      "month": 6,
+      "name": "六月",
+      "seasonOrder": "季夏",
+      "yuejian": "未月",
+      "twelvePitch": "林鐘",
+      "aliases": [
+        "且月",
+        "荷月",
+        "季月",
+        "暑月",
+        "伏月",
+        "焦月",
+        "三夏",
+        "暮夏",
+        "晚夏",
+        "杪夏",
+        "極暑",
+        "溽暑",
+        "溽月",
+        "精陽"
+      ]
+    },
+    {
+      "month": 7,
+      "name": "七月",
+      "seasonOrder": "孟秋",
+      "yuejian": "申月",
+      "twelvePitch": "夷則",
+      "aliases": [
+        "巧月",
+        "瓜月",
+        "霜月",
+        "相月",
+        "涼月",
+        "初商",
+        "肇秋",
+        "初秋",
+        "首秋",
+        "早秋",
+        "新秋",
+        "上秋"
+      ]
+    },
+    {
+      "month": 8,
+      "name": "八月",
+      "seasonOrder": "仲秋",
+      "yuejian": "酉月",
+      "twelvePitch": "南呂",
+      "aliases": [
+        "壯月",
+        "桂月",
+        "獲月",
+        "正秋",
+        "桂秋",
+        "仲商"
+      ]
+    },
+    {
+      "month": 9,
+      "name": "九月",
+      "seasonOrder": "季秋",
+      "yuejian": "戌月",
+      "twelvePitch": "無射",
+      "aliases": [
+        "玄月",
+        "菊月",
+        "詠月",
+        "朽月",
+        "暮秋",
+        "晚秋",
+        "杪秋",
+        "窮秋",
+        "涼秋",
+        "三秋",
+        "暮商",
+        "季商",
+        "杪商",
+        "霜序",
+        "季白"
+      ]
+    },
+    {
+      "month": 10,
+      "name": "十月",
+      "seasonOrder": "孟冬",
+      "yuejian": "亥月",
+      "twelvePitch": "應鐘",
+      "aliases": [
+        "良月",
+        "吉月",
+        "陰月",
+        "露月",
+        "正陽月",
+        "坤月",
+        "小春月",
+        "小陽春",
+        "開冬",
+        "上冬",
+        "初冬"
+      ]
+    },
+    {
+      "month": 11,
+      "name": "十一月",
+      "seasonOrder": "仲冬",
+      "yuejian": "子月",
+      "twelvePitch": "黃鐘",
+      "aliases": [
+        "辜月",
+        "葭月",
+        "寒月",
+        "雪月",
+        "龍潛月",
+        "一之日",
+        "中冬"
+      ]
+    },
+    {
+      "month": 12,
+      "name": "十二月",
+      "seasonOrder": "季冬",
+      "yuejian": "丑月",
+      "twelvePitch": "大呂",
+      "aliases": [
+        "冰月",
+        "臘月",
+        "嘉平月",
+        "嚴月",
+        "塗月",
+        "暮節",
+        "星回節",
+        "窮節",
+        "窮紀",
+        "暮歲",
+        "暮冬",
+        "窮冬",
+        "杪冬",
+        "嚴冬",
+        "殘冬",
+        "末冬",
+        "二之日",
+        "臘冬"
+      ]
+    }
+  ],
+  "dateFormats": {
+    "sanHuan": [
+      {
+        "key": "upper",
+        "label": "上浣",
+        "minDay": 1,
+        "maxDay": 10,
+        "template": "{monthName}上浣之{dayChar}日"
+      },
+      {
+        "key": "middle",
+        "label": "中浣",
+        "minDay": 11,
+        "maxDay": 20,
+        "template": "{monthName}中浣之{dayChar}日"
+      },
+      {
+        "key": "lower",
+        "label": "下浣",
+        "minDay": 21,
+        "maxDay": 30,
+        "template": "{monthName}下浣之{dayChar}日"
+      }
+    ],
+    "lunarPhases": [
+      {
+        "day": 1,
+        "isLastDay": false,
+        "aliases": [
+          "朔",
+          "旦",
+          "朔月"
+        ]
+      },
+      {
+        "day": 3,
+        "isLastDay": false,
+        "aliases": [
+          "朏"
+        ]
+      },
+      {
+        "day": 15,
+        "isLastDay": false,
+        "aliases": [
+          "望"
+        ]
+      },
+      {
+        "day": 16,
+        "isLastDay": false,
+        "aliases": [
+          "既望",
+          "望後"
+        ]
+      },
+      {
+        "day": null,
+        "isLastDay": true,
+        "aliases": [
+          "晦"
+        ]
+      }
+    ],
+    "specialDates": [
+      {
+        "month": 1,
+        "day": 1,
+        "aliases": [
+          "元日",
+          "元旦",
+          "元正",
+          "元朔",
+          "元春",
+          "元辰",
+          "正朝",
+          "三元",
+          "改旦",
+          "履端"
+        ]
+      },
+      {
+        "month": 1,
+        "day": 2,
+        "aliases": [
+          "履端二日"
+        ]
+      },
+      {
+        "month": 1,
+        "day": 3,
+        "aliases": [
+          "履端三日"
+        ]
+      },
+      {
+        "month": 1,
+        "day": 4,
+        "aliases": [
+          "履端四日"
+        ]
+      },
+      {
+        "month": 1,
+        "day": 5,
+        "aliases": [
+          "履端五日"
+        ]
+      },
+      {
+        "month": 1,
+        "day": 6,
+        "aliases": [
+          "履端六日"
+        ]
+      },
+      {
+        "month": 1,
+        "day": 7,
+        "aliases": [
+          "人日",
+          "履端七日"
+        ]
+      },
+      {
+        "month": 1,
+        "day": 8,
+        "aliases": [
+          "穀日",
+          "穀誕",
+          "履端八日"
+        ]
+      },
+      {
+        "month": 1,
+        "day": 9,
+        "aliases": [
+          "履端九日"
+        ]
+      },
+      {
+        "month": 1,
+        "day": 10,
+        "aliases": [
+          "履端十日"
+        ]
+      },
+      {
+        "month": 1,
+        "day": 15,
+        "aliases": [
+          "元宵",
+          "元夜",
+          "元夕",
+          "上元",
+          "燈節"
+        ]
+      },
+      {
+        "month": 2,
+        "day": 1,
+        "aliases": [
+          "中和日"
+        ]
+      },
+      {
+        "month": 2,
+        "day": 2,
+        "aliases": [
+          "龍抬頭"
+        ]
+      },
+      {
+        "month": 2,
+        "day": 12,
+        "aliases": [
+          "花朝",
+          "百花生日"
+        ]
+      },
+      {
+        "month": 2,
+        "day": 15,
+        "aliases": [
+          "中春"
+        ]
+      },
+      {
+        "month": 3,
+        "day": 3,
+        "aliases": [
+          "重三",
+          "三巳",
+          "上巳",
+          "上除",
+          "禊日",
+          "修禊日"
+        ]
+      },
+      {
+        "month": 4,
+        "day": 3,
+        "aliases": [
+          "展上巳"
+        ]
+      },
+      {
+        "month": 4,
+        "day": 8,
+        "aliases": [
+          "浴佛日"
+        ]
+      },
+      {
+        "month": 4,
+        "day": 19,
+        "aliases": [
+          "浣花日"
+        ]
+      },
+      {
+        "month": 5,
+        "day": 5,
+        "aliases": [
+          "端陽",
+          "端午",
+          "重五",
+          "重午",
+          "午日",
+          "菖節",
+          "蒲節",
+          "夏節",
+          "天中節",
+          "五月節"
+        ]
+      },
+      {
+        "month": 6,
+        "day": 6,
+        "aliases": [
+          "重六",
+          "天貺節"
+        ]
+      },
+      {
+        "month": 7,
+        "day": 7,
+        "aliases": [
+          "七夕",
+          "七巧節",
+          "星節"
+        ]
+      },
+      {
+        "month": 7,
+        "day": 15,
+        "aliases": [
+          "中元"
+        ]
+      },
+      {
+        "month": 8,
+        "day": 5,
+        "aliases": [
+          "天長節"
+        ]
+      },
+      {
+        "month": 8,
+        "day": 15,
+        "aliases": [
+          "中秋",
+          "秋節"
+        ]
+      },
+      {
+        "month": 8,
+        "day": 18,
+        "aliases": [
+          "潮頭生日"
+        ]
+      },
+      {
+        "month": 9,
+        "day": 9,
+        "aliases": [
+          "重陽",
+          "重九",
+          "菊花節",
+          "登高節"
+        ]
+      },
+      {
+        "month": 10,
+        "day": 15,
+        "aliases": [
+          "下元"
+        ]
+      },
+      {
+        "month": 12,
+        "day": 24,
+        "aliases": [
+          "交年",
+          "小年",
+          "媚灶日"
+        ]
+      },
+      {
+        "month": 12,
+        "day": 30,
+        "aliases": [
+          "除夕",
+          "守歲"
+        ]
+      }
+    ]
+  }
+}

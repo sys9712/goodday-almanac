@@ -66,6 +66,7 @@ flutter:
     - assets/icons/
     - assets/images/
     - assets/data/cities.json
+    - assets/data/calligraphy_colophon_time.json
     - assets/data/dictionary/
     - assets/data/festivals/
     - assets/data/holidays/

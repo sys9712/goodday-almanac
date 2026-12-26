@@ -19,6 +19,7 @@ import '../models/day_almanac.dart';
 import '../models/user_settings.dart';
 import '../theme/almanac_themes.dart';
 import '../utils/file_download.dart';
+import 'colophon_page.dart';
 import 'share_card_modal.dart';
 
 /// Phase 2 & 3 工具中心：萬能搜尋、吉日查詢、連假攻略、拜拜齋期、自訂手帳、農曆生日 .ics、戶外節奏、年代換算、美圖分享卡、倒數與落款
@@ -1351,11 +1352,41 @@ class _ToolsPageState extends State<ToolsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '一鍵落款日期（${widget.selectedDay.lunarDateText}）',
-                style: tt.titleSmall,
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '書畫落款產生器（${widget.selectedDay.lunarDateText}）',
+                          style: tt.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '直排預覽・三浣・月相・節日・雅稱・署名',
+                          style: tt.bodySmall?.copyWith(color: t.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ColophonPage(
+                            initialDay: widget.selectedDay,
+                            onDateSelected: widget.onJumpToDate,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.draw_outlined, size: 16),
+                    label: const Text('開啟頁面'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,

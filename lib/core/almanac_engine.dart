@@ -41,6 +41,16 @@ class AlmanacEngine {
     }
   }
 
+  /// 取得指定農曆年月的天數（29 或 30 天），供落款「晦」「除夕」判斷
+  static int daysInLunarMonth(
+    int lunarYear,
+    int lunarMonth, {
+    bool isLeapMonth = false,
+  }) {
+    final signedMonth = isLeapMonth ? -lunarMonth.abs() : lunarMonth.abs();
+    return LunarMonth.fromYm(lunarYear, signedMonth)?.getDayCount() ?? 30;
+  }
+
   /// 取得指定國曆日期之完整農民曆資訊（全欄位繁體中文）
   static DayAlmanac getDay(DateTime date) {
     _validateYear(date.year);
