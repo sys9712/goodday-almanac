@@ -22,16 +22,16 @@
 - **Tray Icon（純單色、無雜色點）**：`assets/icons/tray_icon_dark_*.png`（淺色列）與 `assets/icons/tray_icon_light_*.png`（深色列）
 
 ## 規格文件
-- [CLAUDE.md](CLAUDE.md) — AI 開發規範與體積/效能預算
-- [docs/PRD.md](docs/PRD.md) — 產品需求與功能規格
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 系統架構、ADR-001 與主題 Design Tokens
-- [docs/TASKS.md](docs/TASKS.md) — Phase 1～3 與擴充功能開發與驗收清單
+- [CLAUDE.md](CLAUDE.md) — 精簡版專案規範（紅線、技術棧、工作流）
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 目錄結構、資料流與核心設計
+- [docs/DECISIONS.md](docs/DECISIONS.md) — 已否決方案、避坑方式與 Out of Scope
+- [docs/TASKS.md](docs/TASKS.md) — 已完成項目、已知問題與下一步待辦
 - [docs/DATA_SPEC.md](docs/DATA_SPEC.md) — 靜態資料 Schema 與 8 大宗教節慶預設種子
 
 ## 開發指令
 ```bash
 flutter pub get
 flutter analyze   # 0 issues
-flutter test      # 27/27 passed
+flutter test      # 28/28 passed
 ```
 
