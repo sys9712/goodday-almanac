@@ -21,6 +21,7 @@ import '../theme/almanac_themes.dart';
 import '../utils/file_download.dart';
 import 'colophon_page.dart';
 import 'share_card_modal.dart';
+import 'widgets/section_header.dart';
 
 /// Phase 2 & 3 工具中心：萬能搜尋、吉日查詢、連假攻略、拜拜齋期、自訂手帳、農曆生日 .ics、戶外節奏、年代換算、美圖分享卡、倒數與落款
 class ToolsPage extends StatefulWidget {
@@ -1187,15 +1188,19 @@ class _ToolsPageState extends State<ToolsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('萬能快捷搜尋（離線）', style: tt.titleSmall),
-              const SizedBox(height: 8),
+              SectionHeader(
+                title: '萬能快捷搜尋（離線）',
+                icon: Icons.search,
+                color: t.headingColor,
+              ),
+              const SizedBox(height: 10),
               TextField(
                 controller: _searchCtrl,
                 onChanged: _runSearch,
                 decoration: InputDecoration(
                   hintText: '試試：搬家 週末、開市 排除虎、中秋、下個初一',
                   isDense: true,
-                  prefixIcon: const Icon(Icons.search, size: 20),
+                  prefixIcon: Icon(Icons.search, size: 20, color: t.accent),
                   suffixIcon: _searchCtrl.text.isNotEmpty
                       ? IconButton(
                           icon: const Icon(Icons.clear, size: 18),
@@ -1224,7 +1229,13 @@ class _ToolsPageState extends State<ToolsPage> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
+        SectionHeader(
+          title: '查詢與規劃',
+          icon: Icons.explore_outlined,
+          color: t.saturdayColor,
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
@@ -1232,6 +1243,7 @@ class _ToolsPageState extends State<ToolsPage> {
                 icon: Icons.event_available_outlined,
                 title: '吉日查詢',
                 subtitle: '排除生肖・LINE',
+                accentColor: t.saturdayColor,
                 onTap: _openAuspiciousModal,
               ),
             ),
@@ -1241,12 +1253,19 @@ class _ToolsPageState extends State<ToolsPage> {
                 icon: Icons.beach_access_outlined,
                 title: '連假攻略',
                 subtitle: '請 X 休 Y',
+                accentColor: t.holidayColor,
                 onTap: _openLeaveModal,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
+        SectionHeader(
+          title: '信仰與生活手帳',
+          icon: Icons.auto_awesome_outlined,
+          color: t.festivalColor,
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
@@ -1254,6 +1273,7 @@ class _ToolsPageState extends State<ToolsPage> {
                 icon: Icons.self_improvement_outlined,
                 title: '拜拜齋期',
                 subtitle: '天赦・六齋・.ics',
+                accentColor: t.festivalColor,
                 onTap: _openFastingModal,
               ),
             ),
@@ -1263,12 +1283,19 @@ class _ToolsPageState extends State<ToolsPage> {
                 icon: Icons.bookmark_add_outlined,
                 title: '自訂手帳',
                 subtitle: '生日・備忘・JSON',
+                accentColor: t.customColor,
                 onTap: _openCustomModal,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
+        SectionHeader(
+          title: '天文節氣與文史',
+          icon: Icons.wb_twilight_outlined,
+          color: t.solarTermColor,
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
@@ -1276,6 +1303,7 @@ class _ToolsPageState extends State<ToolsPage> {
                 icon: Icons.wb_twilight_outlined,
                 title: '戶外節奏',
                 subtitle: '日出落・潮汐提示',
+                accentColor: t.solarTermColor,
                 onTap: _openSunModal,
               ),
             ),
@@ -1285,12 +1313,19 @@ class _ToolsPageState extends State<ToolsPage> {
                 icon: Icons.history_edu_outlined,
                 title: '年代換算',
                 subtitle: '西元・民國・干支',
+                accentColor: t.headingColor,
                 onTap: _openEraModal,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 14),
+        SectionHeader(
+          title: '匯出與社群分享',
+          icon: Icons.share_outlined,
+          color: t.makeupColor,
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
@@ -1298,6 +1333,7 @@ class _ToolsPageState extends State<ToolsPage> {
                 icon: Icons.cake_outlined,
                 title: '農曆 .ics',
                 subtitle: '未來 N 年生日匯出',
+                accentColor: t.customColor,
                 onTap: _openLunarIcsModal,
               ),
             ),
@@ -1307,17 +1343,22 @@ class _ToolsPageState extends State<ToolsPage> {
                 icon: Icons.style_outlined,
                 title: '美圖分享卡',
                 subtitle: 'IG 9:16／LINE 1:1',
+                accentColor: t.accent,
                 onTap: () => showShareCardModal(context, widget.selectedDay),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         _card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('近期節日與紀念日倒數', style: tt.titleSmall),
+              SectionHeader(
+                title: '近期節日與紀念日倒數',
+                icon: Icons.hourglass_bottom_outlined,
+                color: t.sundayColor,
+              ),
               const SizedBox(height: 8),
               if (countdowns.isEmpty)
                 Text('目前無即將到來項目，可至「設定」開啟節慶分類。', style: tt.bodySmall)
@@ -1330,8 +1371,14 @@ class _ToolsPageState extends State<ToolsPage> {
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: c.daysLeft == 0 ? t.accent : t.yiBg,
+                          color: c.daysLeft == 0 ? t.holidayColor : t.yiBg,
                           borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: c.daysLeft == 0
+                                ? t.holidayColor
+                                : t.yiColor.withValues(alpha: 0.35),
+                            width: 0.8,
+                          ),
                         ),
                         child: Text(
                           c.daysLeft == 0 ? '就是今天' : '還有 ${c.daysLeft} 天',
@@ -1355,21 +1402,14 @@ class _ToolsPageState extends State<ToolsPage> {
               Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '書畫落款產生器（${widget.selectedDay.lunarDateText}）',
-                          style: tt.titleSmall,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '直排預覽・三浣・月相・節日・雅稱・署名',
-                          style: tt.bodySmall?.copyWith(color: t.textSecondary),
-                        ),
-                      ],
+                    child: SectionHeader(
+                      title: '書畫落款產生器（${widget.selectedDay.lunarDateText}）',
+                      subtitle: '直排預覽・三浣・月相・節日・雅稱・署名',
+                      icon: Icons.draw_outlined,
+                      color: t.accent,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   FilledButton.tonalIcon(
                     onPressed: () {
                       Navigator.of(context).push(
@@ -1381,7 +1421,7 @@ class _ToolsPageState extends State<ToolsPage> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.draw_outlined, size: 16),
+                    icon: const Icon(Icons.open_in_new, size: 16),
                     label: const Text('開啟頁面'),
                   ),
                 ],
@@ -1392,8 +1432,9 @@ class _ToolsPageState extends State<ToolsPage> {
                 runSpacing: 8,
                 children: colophons.map((text) {
                   return ActionChip(
-                    avatar: const Icon(Icons.copy_outlined, size: 14),
-                    label: Text(text),
+                    backgroundColor: t.headerTint.withValues(alpha: 0.65),
+                    avatar: Icon(Icons.copy_outlined, size: 14, color: t.accent),
+                    label: Text(text, style: TextStyle(color: t.textPrimary)),
                     onPressed: () async {
                       final messenger = ScaffoldMessenger.of(context);
                       await Clipboard.setData(ClipboardData(text: text));
@@ -1416,31 +1457,46 @@ class _QuickTile extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final Color? accentColor;
   final VoidCallback onTap;
 
   const _QuickTile({
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.accentColor,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final t = context.almanacTheme;
+    final c = accentColor ?? t.accent;
     return InkWell(
       borderRadius: BorderRadius.circular(t.cardRadius),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: t.surface,
           borderRadius: BorderRadius.circular(t.cardRadius),
-          border: Border.all(color: t.border, width: t.borderWidth),
+          border: Border.all(
+            color: c.withValues(alpha: t.isDark ? 0.42 : 0.28),
+            width: t.borderWidth,
+          ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: t.accent, size: 22),
+            Container(
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: c.withValues(alpha: t.isDark ? 0.22 : 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: c, size: 20),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(

@@ -14,6 +14,7 @@ import '../theme/almanac_themes.dart';
 import '../utils/tray_sync.dart';
 import 'settings_page.dart';
 import 'tools_page.dart';
+import 'widgets/section_header.dart';
 
 class HomePage extends StatefulWidget {
   final UserSettings settings;
@@ -617,51 +618,89 @@ class _HomePageState extends State<HomePage> {
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
         child: Column(
           children: [
-            Row(
-              children: [
-                IconButton(
-                  tooltip: '上個月',
-                  onPressed: () => _changeMonth(-1),
-                  icon: const Icon(Icons.chevron_left),
-                ),
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: _openJumpModal,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('$year 年 $month 月', style: tt.titleMedium),
-                          const SizedBox(width: 4),
-                          Icon(Icons.swap_horiz, size: 16, color: t.textSecondary),
-                        ],
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              decoration: BoxDecoration(
+                color: t.headerTint,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: t.border, width: t.borderWidth),
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: '上個月',
+                    color: t.headingColor,
+                    onPressed: () => _changeMonth(-1),
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: _openJumpModal,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '$year 年 $month 月',
+                              style: tt.titleMedium?.copyWith(
+                                color: t.headingColor,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Icon(
+                              Icons.swap_horiz,
+                              size: 16,
+                              color: t.accent,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                IconButton(
-                  tooltip: '下個月',
-                  onPressed: () => _changeMonth(1),
-                  icon: const Icon(Icons.chevron_right),
-                ),
-              ],
+                  IconButton(
+                    tooltip: '下個月',
+                    color: t.headingColor,
+                    onPressed: () => _changeMonth(1),
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Row(
               children: List.generate(7, (i) {
-                final isWeekend =
-                    mondayFirst ? (i == 5 || i == 6) : (i == 0 || i == 6);
+                final isSun = mondayFirst ? i == 6 : i == 0;
+                final isSat = mondayFirst ? i == 5 : i == 6;
+                final Color headerColor = isSun
+                    ? t.sundayColor
+                    : isSat
+                        ? t.saturdayColor
+                        : t.textSecondary;
+                final Color? headerBg = isSun
+                    ? t.sundayColor.withValues(alpha: t.isDark ? 0.16 : 0.09)
+                    : isSat
+                        ? t.saturdayColor
+                            .withValues(alpha: t.isDark ? 0.16 : 0.09)
+                        : null;
                 return Expanded(
-                  child: Center(
-                    child: Text(
-                      headers[i],
-                      style: tt.labelSmall?.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: isWeekend ? t.accent : t.textSecondary,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    decoration: BoxDecoration(
+                      color: headerBg,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Center(
+                      child: Text(
+                        headers[i],
+                        style: tt.labelSmall?.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: headerColor,
+                        ),
                       ),
                     ),
                   ),
@@ -685,8 +724,8 @@ class _HomePageState extends State<HomePage> {
                   final isSelected = date.year == _selectedDate.year &&
                       date.month == _selectedDate.month &&
                       date.day == _selectedDate.day;
-                  final isWeekend = date.weekday == DateTime.saturday ||
-                      date.weekday == DateTime.sunday;
+                  final isSat = date.weekday == DateTime.saturday;
+                  final isSun = date.weekday == DateTime.sunday;
                   final sys = widget.settings.enabledSystemCategories;
                   final showNational =
                       sys.contains(SystemCategory.nationalHoliday.key);
@@ -718,8 +757,9 @@ class _HomePageState extends State<HomePage> {
                     widget.settings.enabledFestivalCategories,
                   );
                   final matchedCustom = _matchCustomDates(info);
-                  final hasOtherFestival =
-                      matchedFestivals.isNotEmpty || matchedCustom.isNotEmpty;
+                  final hasCustom = matchedCustom.isNotEmpty;
+                  final hasFestival = matchedFestivals.isNotEmpty;
+                  final hasOtherFestival = hasFestival || hasCustom;
 
                   String shortHolidayName(String raw) {
                     final cleaned = raw.replaceAll('（', '').replaceAll('）', '');
@@ -732,7 +772,7 @@ class _HomePageState extends State<HomePage> {
                           ? '補班'
                           : isTerm
                               ? info.solarTerm!
-                              : matchedCustom.isNotEmpty
+                              : hasCustom
                                   ? shortHolidayName(matchedCustom.first.title)
                                   : isZuoya
                                       ? '做牙'
@@ -744,47 +784,97 @@ class _HomePageState extends State<HomePage> {
                                           : info.lunarDateText.substring(
                                               info.lunarDateText.indexOf('月') + 1,
                                             ));
-                  final hasAccentSub =
-                      isNationalHoliday || isTerm || isFirstOrFifteenth;
+
+                  final Color dayNumberColor = isSelected
+                      ? Colors.white
+                      : isNationalHoliday
+                          ? t.holidayColor
+                          : isMakeupWork
+                              ? t.makeupColor
+                              : isSun
+                                  ? t.sundayColor
+                                  : isSat
+                                      ? t.saturdayColor
+                                      : t.textPrimary;
+
                   final Color subColor = isSelected
                       ? Colors.white.withValues(alpha: 0.94)
                       : isToday
                           ? t.yiColor
                           : isNationalHoliday
-                              ? t.accent
-                              : hasOtherFestival && !isTerm
-                                  ? t.yiColor
-                                  : hasAccentSub
-                                      ? t.accent
-                                      : t.textSecondary;
+                              ? t.holidayColor
+                              : isMakeupWork
+                                  ? t.makeupColor
+                                  : isTerm
+                                      ? t.solarTermColor
+                                      : hasCustom
+                                          ? t.customColor
+                                          : hasFestival
+                                              ? t.festivalColor
+                                              : isFirstOrFifteenth
+                                                  ? t.accent
+                                                  : isSun
+                                                      ? t.sundayColor
+                                                          .withValues(alpha: 0.85)
+                                                      : isSat
+                                                          ? t.saturdayColor
+                                                              .withValues(alpha: 0.85)
+                                                          : t.textSecondary;
+
+                  final Color cellBg = isSelected
+                      ? t.accent
+                      : isNationalHoliday
+                          ? t.holidayBg
+                          : isMakeupWork
+                              ? t.makeupBg
+                              : isSun
+                                  ? t.sundayColor
+                                      .withValues(alpha: t.isDark ? 0.08 : 0.04)
+                                  : isSat
+                                      ? t.saturdayColor.withValues(
+                                          alpha: t.isDark ? 0.08 : 0.04,
+                                        )
+                                      : Colors.transparent;
+
                   final Border? cellBorder = isSelected
                       ? null
                       : isToday
-                          ? Border.all(color: t.accent, width: 1.4)
+                          ? Border.all(color: t.accent, width: 1.6)
                           : isNationalHoliday
-                              ? Border.all(color: t.accent, width: 0.9)
+                              ? Border.all(color: t.holidayColor, width: 0.95)
                               : isMakeupWork
                                   ? Border.all(
-                                      color: t.jiColor.withValues(alpha: 0.65),
-                                      width: 0.9,
+                                      color: t.makeupColor,
+                                      width: 0.95,
                                     )
-                                  : hasOtherFestival
-                                      ? Border.all(color: t.yiColor, width: 0.9)
-                                      : null;
-                  final dotColor = matchedCustom.isNotEmpty
-                      ? t.accent
+                                  : hasCustom
+                                      ? Border.all(
+                                          color: t.customColor,
+                                          width: 0.95,
+                                        )
+                                      : hasFestival
+                                          ? Border.all(
+                                              color: t.festivalColor,
+                                              width: 0.95,
+                                            )
+                                          : null;
+
+                  final Color? dotColor = hasCustom
+                      ? t.customColor
                       : isTerm
-                          ? t.yiColor
-                          : isFirstOrFifteenth
-                              ? t.accent
-                              : null;
+                          ? t.solarTermColor
+                          : hasFestival
+                              ? t.festivalColor
+                              : isFirstOrFifteenth
+                                  ? t.accent
+                                  : null;
 
                   return Expanded(
                     child: Semantics(
                       button: true,
                       selected: isSelected,
                       label:
-                          '${info.solarDateText} ${info.lunarDateText}${isNationalHoliday ? ' ${primaryHoliday.name}' : ''}',
+                          '${info.solarDateText} ${info.lunarDateText}${isNationalHoliday ? ' ${primaryHoliday.name}' : ''}${isMakeupWork ? ' 補班' : ''}',
                       child: InkWell(
                         borderRadius: BorderRadius.circular(8),
                         onTap: () => _selectDate(date, syncMonth: false),
@@ -792,7 +882,7 @@ class _HomePageState extends State<HomePage> {
                           margin: const EdgeInsets.all(1.5),
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           decoration: BoxDecoration(
-                            color: isSelected ? t.accent : Colors.transparent,
+                            color: cellBg,
                             borderRadius: BorderRadius.circular(8),
                             border: cellBorder,
                           ),
@@ -803,14 +893,13 @@ class _HomePageState extends State<HomePage> {
                                 '$dayNum',
                                 style: TextStyle(
                                   fontSize: 15,
-                                  fontWeight: isToday || isSelected
+                                  fontWeight: isToday ||
+                                          isSelected ||
+                                          isNationalHoliday ||
+                                          isMakeupWork
                                       ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : isWeekend || isNationalHoliday
-                                          ? t.accent
-                                          : t.textPrimary,
+                                      : FontWeight.w600,
+                                  color: dayNumberColor,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
@@ -823,10 +912,14 @@ class _HomePageState extends State<HomePage> {
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   fontSize: 10,
-                                  fontWeight:
-                                      (isToday || hasAccentSub || hasOtherFestival)
-                                          ? FontWeight.w600
-                                          : FontWeight.w400,
+                                  fontWeight: (isToday ||
+                                          isNationalHoliday ||
+                                          isMakeupWork ||
+                                          isTerm ||
+                                          isFirstOrFifteenth ||
+                                          hasOtherFestival)
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
                                   color: subColor,
                                 ),
                               ),
@@ -854,6 +947,23 @@ class _HomePageState extends State<HomePage> {
                   );
                 }),
               ),
+            const SizedBox(height: 8),
+            Divider(color: t.border, thickness: t.borderWidth),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              alignment: WrapAlignment.center,
+              children: [
+                _LegendItem(color: t.saturdayColor, label: '週六'),
+                _LegendItem(color: t.sundayColor, label: '週日'),
+                _LegendItem(color: t.holidayColor, label: '國定假日', boxed: true),
+                _LegendItem(color: t.makeupColor, label: '補班', boxed: true),
+                _LegendItem(color: t.solarTermColor, label: '節氣'),
+                _LegendItem(color: t.festivalColor, label: '節慶', boxed: true),
+                _LegendItem(color: t.customColor, label: '自訂', boxed: true),
+              ],
+            ),
           ],
         ),
       ),
@@ -1002,19 +1112,31 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: t.accent, width: 1.0),
-                    ),
-                    child: Text(
-                      '${d.dayTianShenLuck} · ${d.jianChu}日',
-                      style: Theme.of(context).textTheme.labelMedium,
-                    ),
+                  Builder(
+                    builder: (_) {
+                      final isAuspicious = d.dayTianShenLuck.contains('吉') ||
+                          d.dayTianShenLuck.contains('黃道');
+                      final fg = isAuspicious ? t.yiColor : t.jiColor;
+                      final bg = isAuspicious ? t.yiBg : t.jiBg;
+                      return Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: bg,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: fg, width: 1.0),
+                        ),
+                        child: Text(
+                          '${d.dayTianShenLuck} · ${d.jianChu}日',
+                          style: Theme.of(context)
+                              .textTheme
+                              .labelMedium
+                              ?.copyWith(color: fg),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -1027,20 +1149,39 @@ class _HomePageState extends State<HomePage> {
                     (h) => _MetaPill(
                       label: '${h.region} ${h.isOffDay ? '假日' : '補班'}',
                       value: h.name,
+                      color: h.isOffDay ? t.holidayColor : t.makeupColor,
+                      bgColor: h.isOffDay ? t.holidayBg : t.makeupBg,
                     ),
                   ),
                   ...selectedFestivals.map(
-                    (f) => _MetaPill(label: f.category.label, value: f.name),
+                    (f) => _MetaPill(
+                      label: f.category.label,
+                      value: f.name,
+                      color: t.festivalColor,
+                    ),
                   ),
                   ...selectedCustom.map(
                     (c) => _MetaPill(
                       label: c.repeatYearly ? '紀念日' : '備忘',
                       value: c.title,
+                      color: t.customColor,
                     ),
                   ),
-                  _MetaPill(label: '沖煞', value: d.chongSha),
-                  _MetaPill(label: '節氣', value: d.nextSolarTermHint),
-                  _MetaPill(label: '月相', value: d.moonPhase),
+                  _MetaPill(
+                    label: '沖煞',
+                    value: d.chongSha,
+                    color: t.jiColor,
+                  ),
+                  _MetaPill(
+                    label: '節氣',
+                    value: d.nextSolarTermHint,
+                    color: t.solarTermColor,
+                  ),
+                  _MetaPill(
+                    label: '月相',
+                    value: d.moonPhase,
+                    color: t.saturdayColor,
+                  ),
                 ],
               ),
               Divider(height: 26, color: t.border, thickness: t.borderWidth),
@@ -1066,7 +1207,8 @@ class _HomePageState extends State<HomePage> {
                   ),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: t.textPrimary,
+                      foregroundColor: t.headingColor,
+                      backgroundColor: t.headerTint.withValues(alpha: 0.6),
                       side: BorderSide(color: t.border, width: t.borderWidth),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -1093,26 +1235,28 @@ class _HomePageState extends State<HomePage> {
                   HapticFeedback.lightImpact();
                   setState(() => _showDetails = !_showDetails);
                 },
-                child: Padding(
+                child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
+                    horizontal: 16,
                     vertical: 14,
                   ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '詳細黃曆與十二時辰吉凶',
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                      ),
-                      Icon(
-                        _showDetails
-                            ? Icons.keyboard_arrow_up
-                            : Icons.keyboard_arrow_down,
-                        color: t.textSecondary,
-                      ),
-                    ],
+                  decoration: BoxDecoration(
+                    color: _showDetails ? t.headerTint : Colors.transparent,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(t.cardRadius),
+                      bottom: Radius.circular(_showDetails ? 0 : t.cardRadius),
+                    ),
+                  ),
+                  child: SectionHeader(
+                    title: '詳細黃曆與十二時辰吉凶',
+                    icon: Icons.auto_stories_outlined,
+                    color: t.headingColor,
+                    trailing: Icon(
+                      _showDetails
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
+                      color: t.headingColor,
+                    ),
                   ),
                 ),
               ),
@@ -1132,21 +1276,14 @@ class _HomePageState extends State<HomePage> {
                             _DetailLine('吉神方位', d.luckyDirections),
                             _DetailLine('胎神占方', d.taiShen),
                             _DetailLine('彭祖百忌', d.pengZu),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Text(
-                                  '十二時辰吉凶',
-                                  style: Theme.of(context).textTheme.titleSmall,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '點擊查看宜忌',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
+                            const SizedBox(height: 14),
+                            SectionHeader(
+                              title: '十二時辰吉凶',
+                              subtitle: '點擊任一時辰查看宜忌與白話說明',
+                              icon: Icons.schedule_outlined,
+                              color: t.saturdayColor,
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 10),
                             _buildHourGrid(d),
                           ],
                         ),
@@ -1277,6 +1414,8 @@ class _HourCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lucky = hour.fortune == '吉';
+    final stateColor = lucky ? theme.yiColor : theme.jiColor;
+    final stateBg = lucky ? theme.yiBg : theme.jiBg;
     return Semantics(
       button: true,
       label: '${hour.hourBranch}時 ${hour.ganZhi} ${hour.fortune}${isCurrent ? " 目前時辰" : ""}，點擊查看宜忌',
@@ -1286,11 +1425,15 @@ class _HourCell extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: isCurrent ? theme.accent.withValues(alpha: 0.06) : null,
+            color: isCurrent
+                ? theme.accent.withValues(alpha: theme.isDark ? 0.14 : 0.08)
+                : stateBg.withValues(alpha: theme.isDark ? 0.45 : 0.5),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: isCurrent ? theme.accent : theme.border,
-              width: isCurrent ? 1.4 : theme.borderWidth,
+              color: isCurrent
+                  ? theme.accent
+                  : stateColor.withValues(alpha: theme.isDark ? 0.4 : 0.28),
+              width: isCurrent ? 1.5 : theme.borderWidth,
             ),
           ),
           child: Column(
@@ -1313,13 +1456,17 @@ class _HourCell extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: lucky ? theme.yiBg : theme.jiBg,
+                      color: stateBg,
                       borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: stateColor.withValues(alpha: 0.45),
+                        width: 0.7,
+                      ),
                     ),
                     child: Text(
                       hour.fortune,
                       style: TextStyle(
-                        color: lucky ? theme.yiColor : theme.jiColor,
+                        color: stateColor,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1362,16 +1509,30 @@ class _HourCell extends StatelessWidget {
 class _MetaPill extends StatelessWidget {
   final String label;
   final String value;
-  const _MetaPill({required this.label, required this.value});
+  final Color? color;
+  final Color? bgColor;
+
+  const _MetaPill({
+    required this.label,
+    required this.value,
+    this.color,
+    this.bgColor,
+  });
 
   @override
   Widget build(BuildContext context) {
     final t = context.almanacTheme;
+    final c = color ?? t.headingColor;
+    final bg = bgColor ?? c.withValues(alpha: t.isDark ? 0.16 : 0.08);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
+        color: bg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: t.border, width: t.borderWidth),
+        border: Border.all(
+          color: c.withValues(alpha: t.isDark ? 0.45 : 0.35),
+          width: t.borderWidth,
+        ),
       ),
       child: RichText(
         text: TextSpan(
@@ -1379,9 +1540,15 @@ class _MetaPill extends StatelessWidget {
           children: [
             TextSpan(
               text: '$label  ',
-              style: TextStyle(color: t.textPrimary, fontWeight: FontWeight.w700),
+              style: TextStyle(color: c, fontWeight: FontWeight.w700),
             ),
-            TextSpan(text: value, style: TextStyle(color: t.textSecondary)),
+            TextSpan(
+              text: value,
+              style: TextStyle(
+                color: t.textPrimary,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ],
         ),
       ),
@@ -1413,13 +1580,15 @@ class _YiJiRow extends StatelessWidget {
           height: 34,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: bg,
+            color: fg,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: fg, width: t.borderWidth),
           ),
           child: Text(
             isYi ? '宜' : '忌',
-            style: TextStyle(color: fg, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              color: t.isDark ? t.background : Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const SizedBox(width: 10),
@@ -1441,12 +1610,19 @@ class _YiJiRow extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
+                      color: bg,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: t.border, width: t.borderWidth),
+                      border: Border.all(
+                        color: fg.withValues(alpha: t.isDark ? 0.45 : 0.3),
+                        width: t.borderWidth,
+                      ),
                     ),
                     child: Text(
                       term,
-                      style: TextStyle(color: t.textPrimary),
+                      style: TextStyle(
+                        color: t.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
@@ -1472,21 +1648,72 @@ class _DetailLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 84,
+          Container(
+            width: 88,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: t.headerTint.withValues(alpha: 0.75),
+              borderRadius: BorderRadius.circular(5),
+            ),
             child: Text(
               label,
-              style: TextStyle(color: t.textSecondary, fontSize: 13),
+              style: TextStyle(
+                color: t.headingColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               value,
-              style: TextStyle(color: t.textPrimary, fontSize: 13, height: 1.4),
+              style: TextStyle(color: t.textPrimary, fontSize: 13, height: 1.45),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  final Color color;
+  final String label;
+  final bool boxed;
+
+  const _LegendItem({
+    required this.color,
+    required this.label,
+    this.boxed = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.almanacTheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: boxed ? color.withValues(alpha: 0.25) : color,
+            shape: boxed ? BoxShape.rectangle : BoxShape.circle,
+            borderRadius: boxed ? BorderRadius.circular(2) : null,
+            border: boxed ? Border.all(color: color, width: 1.1) : null,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: t.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -9,6 +9,7 @@ import '../core/calligraphy_colophon_time.dart';
 import '../core/colophon_generator.dart';
 import '../models/day_almanac.dart';
 import '../theme/almanac_themes.dart';
+import 'widgets/section_header.dart';
 import 'widgets/vertical_colophon_preview.dart';
 
 /// 獨立頁面：書畫落款日期產生器（依 Google Drive「落款」資料表設計）
@@ -488,7 +489,11 @@ class _ColophonPageState extends State<ColophonPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('落款風格', style: tt.titleSmall),
+              SectionHeader(
+                title: '落款風格',
+                icon: Icons.style_outlined,
+                color: t.headingColor,
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -514,7 +519,11 @@ class _ColophonPageState extends State<ColophonPage> {
                 }).toList(),
               ),
               const SizedBox(height: 16),
-              Text('日期記法', style: tt.titleSmall),
+              SectionHeader(
+                title: '日期記法',
+                icon: Icons.event_note_outlined,
+                color: t.saturdayColor,
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -539,7 +548,10 @@ class _ColophonPageState extends State<ColophonPage> {
               ),
               if (showPhaseChips) ...[
                 const SizedBox(height: 14),
-                Text('選擇月相別稱', style: tt.labelLarge),
+                Text(
+                  '選擇月相別稱',
+                  style: tt.labelLarge?.copyWith(color: t.saturdayColor),
+                ),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
@@ -556,7 +568,10 @@ class _ColophonPageState extends State<ColophonPage> {
               ],
               if (showFestivalChips) ...[
                 const SizedBox(height: 14),
-                Text('選擇節日別稱', style: tt.labelLarge),
+                Text(
+                  '選擇節日別稱',
+                  style: tt.labelLarge?.copyWith(color: t.festivalColor),
+                ),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
@@ -590,13 +605,13 @@ class _ColophonPageState extends State<ColophonPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('月份與季節雅稱', style: tt.titleSmall),
-                  if (_day.isLeapMonth)
-                    _Badge(text: '閏月自動加「閏」', color: t.accent),
-                ],
+              SectionHeader(
+                title: '月份與季節雅稱',
+                icon: Icons.eco_outlined,
+                color: t.solarTermColor,
+                trailing: _day.isLeapMonth
+                    ? _Badge(text: '閏月自動加「閏」', color: t.accent)
+                    : null,
               ),
               const SizedBox(height: 8),
               for (final (groupLabel, aliases) in aliasGroups) ...[
@@ -604,7 +619,7 @@ class _ColophonPageState extends State<ColophonPage> {
                   padding: const EdgeInsets.only(top: 8, bottom: 6),
                   child: Text(
                     groupLabel,
-                    style: tt.labelMedium?.copyWith(color: t.textSecondary),
+                    style: tt.labelMedium?.copyWith(color: t.solarTermColor),
                   ),
                 ),
                 Wrap(
@@ -632,7 +647,11 @@ class _ColophonPageState extends State<ColophonPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('格式細節與署名', style: tt.titleSmall),
+              SectionHeader(
+                title: '格式細節與署名',
+                icon: Icons.edit_note_outlined,
+                color: t.customColor,
+              ),
               const SizedBox(height: 4),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -665,7 +684,10 @@ class _ColophonPageState extends State<ColophonPage> {
                 },
               ),
               const SizedBox(height: 8),
-              Text('結尾動詞', style: tt.labelLarge),
+              Text(
+                '結尾動詞',
+                style: tt.labelLarge?.copyWith(color: t.customColor),
+              ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -705,11 +727,11 @@ class _ColophonPageState extends State<ColophonPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('此日多種常用落款組合', style: tt.titleSmall),
-              const SizedBox(height: 4),
-              Text(
-                '點選可套用至上方預覽，或點右側圖示直接複製。',
-                style: tt.bodySmall?.copyWith(color: t.textSecondary),
+              SectionHeader(
+                title: '此日多種常用落款組合',
+                subtitle: '點選可套用至上方預覽，或點右側圖示直接複製。',
+                icon: Icons.collections_bookmark_outlined,
+                color: t.festivalColor,
               ),
               const SizedBox(height: 8),
               for (final v in variants)
@@ -718,14 +740,18 @@ class _ColophonPageState extends State<ColophonPage> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(
                     v.text,
-                    style: tt.titleSmall?.copyWith(letterSpacing: 1.2),
+                    style: tt.titleSmall?.copyWith(
+                      letterSpacing: 1.2,
+                      color: t.textPrimary,
+                    ),
                   ),
                   subtitle: Text(
                     v.label,
-                    style: tt.bodySmall?.copyWith(color: t.textSecondary),
+                    style: tt.bodySmall?.copyWith(color: t.festivalColor),
                   ),
                   trailing: IconButton(
                     tooltip: '複製此組合',
+                    color: t.accent,
                     icon: const Icon(Icons.copy_outlined, size: 18),
                     onPressed: () => _copyText(v.text),
                   ),
