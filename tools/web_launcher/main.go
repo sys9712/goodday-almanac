@@ -8,8 +8,10 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"os"
 	"os/exec"
 	"runtime"
+	"sync"
 	"time"
 
 	"fyne.io/systray"
@@ -18,12 +20,65 @@ import (
 //go:embed all:web
 var embeddedWeb embed.FS
 
+const (
+	appTitle     = "看好日 GoodDay Almanac"
+	windowWidth  = 500
+	windowHeight = 840
+)
+
 type trayPayload struct {
 	Tooltip string `json:"tooltip"`
 	Summary string `json:"summary"`
 }
 
-func openBrowser(url string) {
+type windowController struct {
+	mu  sync.Mutex
+	cmd *exec.Cmd
+}
+
+func (wc *windowController) open(url string) {
+	wc.mu.Lock()
+	defer wc.mu.Unlock()
+
+	if wc.cmd != nil {
+		return
+	}
+
+	exe, err := os.Executable()
+	if err != nil {
+		openExternalURL(url)
+		return
+	}
+
+	cmd := exec.Command(exe, "--window", url)
+	if err := cmd.Start(); err != nil {
+		openExternalURL(url)
+		return
+	}
+
+	wc.cmd = cmd
+	go func(c *exec.Cmd) {
+		_ = c.Wait()
+		wc.mu.Lock()
+		if wc.cmd == c {
+			wc.cmd = nil
+		}
+		wc.mu.Unlock()
+	}(cmd)
+}
+
+func (wc *windowController) close() {
+	wc.mu.Lock()
+	cmd := wc.cmd
+	wc.cmd = nil
+	wc.mu.Unlock()
+
+	if cmd != nil && cmd.Process != nil {
+		_ = cmd.Process.Kill()
+	}
+}
+
+func openExternalURL(url string) {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "darwin":
@@ -37,12 +92,22 @@ func openBrowser(url string) {
 }
 
 func main() {
+	// 子行程模式：僅開啟原生獨立視窗（WebView2 / WKWebView / WebKitGTK），
+	// 與常駐系統列（systray）分離，避免三平台主執行緒事件迴圈衝突。
+	if len(os.Args) >= 3 && os.Args[1] == "--window" {
+		if err := runStandaloneWindow(os.Args[2]); err != nil {
+			// 若系統缺少 WebView 執行階段（極少數舊系統），才退回預設瀏覽器
+			openExternalURL(os.Args[2])
+		}
+		return
+	}
+
 	sub, err := fs.Sub(embeddedWeb, "web")
 	if err != nil {
 		return
 	}
 
-	// 優先使用固定連接埠，確保瀏覽器 localStorage 設定跨次啟動可保留
+	// 優先使用固定連接埠，確保 localStorage 設定跨次啟動可保留
 	ln, err := net.Listen("tcp", "127.0.0.1:18868")
 	if err != nil {
 		ln, err = net.Listen("tcp", "127.0.0.1:0")
@@ -75,35 +140,42 @@ func main() {
 	server := &http.Server{Handler: mux}
 	go func() { _ = server.Serve(ln) }()
 
+	win := &windowController{}
+
 	systray.Run(func() {
 		systray.SetTemplateIcon(trayIconBytes, trayIconBytes)
-		systray.SetTooltip("看好日 GoodDay Almanac")
+		systray.SetTooltip(appTitle)
 
-		mSummary = systray.AddMenuItem("今日資訊載入中…（開啟頁面同步）", "點擊開啟看好日")
+		mSummary = systray.AddMenuItem("今日資訊載入中…（開啟視窗同步）", "點擊開啟看好日獨立視窗")
 		systray.AddSeparator()
-		mOpen := systray.AddMenuItem("開啟看好日", "在預設瀏覽器開啟")
+		mOpen := systray.AddMenuItem("開啟看好日", "開啟獨立應用程式視窗")
+		mBrowser := systray.AddMenuItem("改以瀏覽器開啟", "在預設瀏覽器開啟")
 		mAddr := systray.AddMenuItem("網址："+url, "本機服務位址")
 		mAddr.Disable()
 		systray.AddSeparator()
-		mQuit := systray.AddMenuItem("結束看好日", "關閉常駐圖示與本機服務")
+		mQuit := systray.AddMenuItem("結束看好日", "關閉視窗、常駐圖示與本機服務")
 
-		// 啟動後自動在預設瀏覽器開啟主頁（Windows 以 -H=windowsgui 隱藏黑框）
-		openBrowser(url)
+		// 啟動後自動以原生獨立視窗開啟，不開啟在瀏覽器分頁內
+		win.open(url)
 
 		go func() {
 			for {
 				select {
 				case <-mSummary.ClickedCh:
-					openBrowser(url)
+					win.open(url)
 				case <-mOpen.ClickedCh:
-					openBrowser(url)
+					win.open(url)
+				case <-mBrowser.ClickedCh:
+					openExternalURL(url)
 				case <-mQuit.ClickedCh:
+					win.close()
 					systray.Quit()
 					return
 				}
 			}
 		}()
 	}, func() {
+		win.close()
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		defer cancel()
 		_ = server.Shutdown(ctx)
