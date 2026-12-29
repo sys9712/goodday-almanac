@@ -209,42 +209,21 @@ class _ColophonPageState extends State<ColophonPage> {
   Widget build(BuildContext context) {
     final t = context.almanacTheme;
     final tt = Theme.of(context).textTheme;
+    final data = _data;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('書畫落款產生器'),
-        centerTitle: false,
-      ),
-      body: _loadError != null
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(_loadError!, style: tt.bodyMedium),
-              ),
-            )
-          : _data == null
-              ? const Center(child: CircularProgressIndicator())
-              : _buildContent(context, _data!, t, tt),
-    );
-  }
-
-  Widget _buildContent(
-    BuildContext context,
-    ColophonTimeData data,
-    AlmanacTheme t,
-    TextTheme tt,
-  ) {
-    final monthEntry = data.getMonth(_day.lunarMonth);
-    final seasonEntry = data.getSeason(_day.lunarMonth);
-    final phaseAliases = data.getLunarPhaseAliases(
-      _day.lunarDay,
-      daysInMonth: _daysInMonth,
-    );
-    final festivalAliases = data.getSpecialDateAliases(
-      _day.lunarMonth,
-      _day.lunarDay,
-      daysInMonth: _daysInMonth,
-    );
+    if (_loadError != null || data == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: _loadError != null
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(_loadError!, style: tt.bodyMedium),
+                ),
+              )
+            : const Center(child: CircularProgressIndicator()),
+      );
+    }
 
     final options = ColophonOptions(
       lunarYearGanzhiIndex: data.getGanzhiIndex(_day.yearGanZhi),
@@ -269,6 +248,75 @@ class _ColophonPageState extends State<ColophonPage> {
     final result = generator.generate(options);
     final variants = generator.buildVariants(options);
 
+    return Scaffold(
+      appBar: AppBar(
+        actionsPadding: const EdgeInsets.only(right: 12),
+        actions: [
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: t.accent,
+              foregroundColor: AlmanacTheme.contrastOn(t.accent),
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            onPressed: () => _copyText(result),
+            icon: const Icon(Icons.copy_outlined, size: 16),
+            label: const Text('複製落款'),
+          ),
+          if (variants.length > 1) ...[
+            const SizedBox(width: 8),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: t.headingColor,
+                side: BorderSide(color: t.border, width: t.borderWidth),
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              onPressed: () => _copyText(
+                variants.map((v) => '${v.label}：${v.text}').join('\n'),
+                label: '已複製全部 ${variants.length} 種落款組合',
+              ),
+              icon: const Icon(Icons.library_books_outlined, size: 16),
+              label: Text('複製全部（${variants.length}）'),
+            ),
+          ],
+        ],
+      ),
+      body: _buildContent(context, data, result, variants, t, tt),
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context,
+    ColophonTimeData data,
+    String result,
+    List<ColophonVariant> variants,
+    AlmanacTheme t,
+    TextTheme tt,
+  ) {
+    final monthEntry = data.getMonth(_day.lunarMonth);
+    final seasonEntry = data.getSeason(_day.lunarMonth);
+    final phaseAliases = data.getLunarPhaseAliases(
+      _day.lunarDay,
+      daysInMonth: _daysInMonth,
+    );
+    final festivalAliases = data.getSpecialDateAliases(
+      _day.lunarMonth,
+      _day.lunarDay,
+      daysInMonth: _daysInMonth,
+    );
+
     final showPhaseChips =
         _dayMode == DayDisplayMode.lunarPhase && phaseAliases.length > 1;
     final showFestivalChips = (_style == ColophonStyle.festival ||
@@ -292,166 +340,172 @@ class _ColophonPageState extends State<ColophonPage> {
         ('月份雅稱', monthEntry.aliases),
     ];
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+    final hasBadges = (_day.solarTerm != null && _day.solarTerm!.isNotEmpty) ||
+        festivalAliases.isNotEmpty ||
+        phaseAliases.isNotEmpty;
+
+    return Column(
       children: [
-        // 1. 日期選擇列
-        _card(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          child: Row(
+        // 固定於頂部：日期選擇列 + 單行即時預覽（捲動下方選項時持續可見）
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+          decoration: BoxDecoration(
+            color: t.background,
+            border: Border(
+              bottom: BorderSide(color: t.border, width: t.borderWidth),
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                tooltip: '前一天',
-                icon: const Icon(Icons.chevron_left),
-                onPressed: () =>
-                    _changeDate(addCalendarDays(_day.solarDate, -1)),
-              ),
-              Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: _pickDate,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              _day.solarDateText,
-                              style: tt.titleSmall?.copyWith(
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
+              // 1. 日期選擇列
+              _card(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: '前一天',
+                      icon: const Icon(Icons.chevron_left),
+                      onPressed: () =>
+                          _changeDate(addCalendarDays(_day.solarDate, -1)),
+                    ),
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: _pickDate,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    _day.solarDateText,
+                                    style: tt.titleSmall?.copyWith(
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Icon(
+                                    Icons.calendar_today_outlined,
+                                    size: 14,
+                                    color: t.textSecondary,
+                                  ),
                                 ],
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(
-                              Icons.calendar_today_outlined,
-                              size: 14,
-                              color: t.textSecondary,
-                            ),
-                          ],
+                              const SizedBox(height: 2),
+                              Text(
+                                '${_day.lunarDateText}・${_day.yearGanZhi} ${_day.dayGanZhi}・${_daysInMonth == 30 ? '大月' : '小月'}',
+                                style: tt.bodySmall?.copyWith(
+                                  color: t.textSecondary,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${_day.lunarDateText}・${_day.yearGanZhi} ${_day.dayGanZhi}・${_daysInMonth == 30 ? '大月' : '小月'}',
-                          style: tt.bodySmall?.copyWith(color: t.textSecondary),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    if (!_isToday(_day.solarDate))
+                      TextButton(
+                        onPressed: () => _changeDate(DateTime.now()),
+                        child: const Text('今天'),
+                      ),
+                    IconButton(
+                      tooltip: '後一天',
+                      icon: const Icon(Icons.chevron_right),
+                      onPressed: () =>
+                          _changeDate(addCalendarDays(_day.solarDate, 1)),
+                    ),
+                  ],
                 ),
               ),
-              if (!_isToday(_day.solarDate))
-                TextButton(
-                  onPressed: () => _changeDate(DateTime.now()),
-                  child: const Text('今天'),
-                ),
-              IconButton(
-                tooltip: '後一天',
-                icon: const Icon(Icons.chevron_right),
-                onPressed: () =>
-                    _changeDate(addCalendarDays(_day.solarDate, 1)),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
+              const SizedBox(height: 8),
 
-        // 2. 即時預覽卡片（單行自動縮小，不折行）
-        _card(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          child: Column(
-            children: [
-              if ((_day.solarTerm != null && _day.solarTerm!.isNotEmpty) ||
-                  festivalAliases.isNotEmpty ||
-                  phaseAliases.isNotEmpty) ...[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      if (_day.solarTerm != null && _day.solarTerm!.isNotEmpty)
-                        _Badge(
-                          text: '節氣：${_day.solarTerm}',
-                          color: t.solarTermColor,
-                        ),
-                      if (festivalAliases.isNotEmpty)
-                        _Badge(
-                          text: festivalAliases.first,
-                          color: t.festivalColor,
-                        ),
-                      if (phaseAliases.isNotEmpty)
-                        _Badge(
-                          text: '月相：${phaseAliases.first}',
-                          color: t.saturdayColor,
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-              ],
-              Container(
-                width: double.infinity,
-                constraints: const BoxConstraints(minHeight: 96),
-                alignment: Alignment.center,
+              // 2. 即時預覽卡片（單行自動縮小，上下留白較原版縮減 40%）
+              _card(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
-                  vertical: 20,
+                  vertical: 11,
                 ),
-                decoration: BoxDecoration(
-                  color: t.background,
-                  borderRadius: BorderRadius.circular(t.cardRadius),
-                  border: Border.all(color: t.border, width: t.borderWidth),
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    result,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: tt.headlineSmall?.copyWith(
-                      letterSpacing: 3,
-                      fontWeight: FontWeight.w700,
-                      color: t.headingColor,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 10,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  FilledButton.icon(
-                    onPressed: () => _copyText(result),
-                    icon: const Icon(Icons.copy_outlined, size: 18),
-                    label: const Text('複製落款'),
-                  ),
-                  if (variants.length > 1)
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: t.headingColor,
-                        side: BorderSide(color: t.border, width: t.borderWidth),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (hasBadges) ...[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            if (_day.solarTerm != null &&
+                                _day.solarTerm!.isNotEmpty)
+                              _Badge(
+                                text: '節氣：${_day.solarTerm}',
+                                color: t.solarTermColor,
+                              ),
+                            if (festivalAliases.isNotEmpty)
+                              _Badge(
+                                text: festivalAliases.first,
+                                color: t.festivalColor,
+                              ),
+                            if (phaseAliases.isNotEmpty)
+                              _Badge(
+                                text: '月相：${phaseAliases.first}',
+                                color: t.saturdayColor,
+                              ),
+                          ],
+                        ),
                       ),
-                      onPressed: () => _copyText(
-                        variants.map((v) => '${v.label}：${v.text}').join('\n'),
-                        label: '已複製全部 ${variants.length} 種落款組合',
+                      const SizedBox(height: 8),
+                    ],
+                    Container(
+                      width: double.infinity,
+                      constraints: const BoxConstraints(minHeight: 58),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
                       ),
-                      icon: const Icon(Icons.library_books_outlined, size: 18),
-                      label: Text('複製全部（${variants.length}）'),
+                      decoration: BoxDecoration(
+                        color: t.background,
+                        borderRadius: BorderRadius.circular(t.cardRadius),
+                        border: Border.all(
+                          color: t.border,
+                          width: t.borderWidth,
+                        ),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          result,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: tt.headlineSmall?.copyWith(
+                            letterSpacing: 3,
+                            fontWeight: FontWeight.w700,
+                            color: t.headingColor,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
                     ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
+
+        // 下方選項區可獨立捲動
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+            children: [
 
         // 3. 落款風格與日期記法
         _card(
@@ -735,6 +789,9 @@ class _ColophonPageState extends State<ColophonPage> {
                     _savePrefs();
                   },
                 ),
+            ],
+          ),
+        ),
             ],
           ),
         ),
