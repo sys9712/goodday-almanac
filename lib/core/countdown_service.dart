@@ -1,5 +1,6 @@
 import 'package:lunar/lunar.dart';
 
+import '../utils/date_format.dart';
 import 'variable_festival_calc.dart';
 
 class CountdownItem {
@@ -64,7 +65,7 @@ class CountdownService {
         target = VariableFestivalCalc.resolveForYear(f, base.year + 1);
       }
       if (target == null) continue;
-      final diff = target.difference(base).inDays;
+      final diff = calendarDaysBetween(base, target);
       if (diff >= 0 && diff <= 180) {
         items.add(CountdownItem(
           id: f.id,
@@ -78,9 +79,9 @@ class CountdownService {
 
     // 2. 自訂日期與手帳備忘
     for (final c in customDates) {
-      DateTime? target = _resolveCustom(c, base);
+      final target = _resolveCustom(c, base);
       if (target == null) continue;
-      final diff = target.difference(base).inDays;
+      final diff = calendarDaysBetween(base, target);
       if (diff < 0) continue;
       items.add(CountdownItem(
         id: c.id,
@@ -100,28 +101,48 @@ class CountdownService {
     return items.take(maxItems).toList();
   }
 
+  /// 解析自訂日期在 `base` 之後（含當日）的最近發生日。
+  ///
+  /// 農曆檢查 `base.year - 1` 起至 `base.year + 1`，確保每年 1–2 月春節前
+  /// 仍能正確找到尚未到來的農曆 11–12 月生日或紀念日。
   static DateTime? _resolveCustom(CustomDateRef c, DateTime base) {
     try {
       if (!c.repeatYearly && c.year != null) {
-        if (c.calendarType == 'solar') return DateTime(c.year!, c.month, c.day);
+        if (c.calendarType == 'solar') {
+          final maxDay = DateTime(c.year!, c.month + 1, 0).day;
+          if (c.day < 1 || c.day > maxDay) return null;
+          return DateTime(c.year!, c.month, c.day);
+        }
+        final lm = LunarMonth.fromYm(c.year!, c.isLeapMonth ? -c.month : c.month);
+        if (lm == null) return null;
+        final day = (c.day == 30 && lm.getDayCount() == 29) ? 29 : c.day;
         final s = Lunar.fromYmd(
           c.year!,
           c.isLeapMonth ? -c.month : c.month,
-          c.day,
+          day,
         ).getSolar();
         return DateTime(s.getYear(), s.getMonth(), s.getDay());
       }
-      for (final y in [base.year, base.year + 1]) {
-        DateTime d;
-        if (c.calendarType == 'solar') {
-          d = DateTime(y, c.month, c.day);
-        } else {
-          final lm = LunarMonth.fromYm(y, c.isLeapMonth ? -c.month : c.month);
-          final maxDay = lm?.getDayCount() ?? 29;
-          final day = (c.day == 30 && maxDay == 29) ? 29 : c.day;
-          final s = Lunar.fromYmd(y, c.isLeapMonth ? -c.month : c.month, day).getSolar();
-          d = DateTime(s.getYear(), s.getMonth(), s.getDay());
+
+      if (c.calendarType == 'solar') {
+        for (final y in [base.year, base.year + 1]) {
+          final maxDay = DateTime(y, c.month + 1, 0).day;
+          // 2/29 遇到平年時調整為 2/28，避免 Dart 自動溢位為 3/1
+          final safeDay = c.day.clamp(1, maxDay);
+          final d = DateTime(y, c.month, safeDay);
+          if (!d.isBefore(base)) return d;
         }
+        return null;
+      }
+
+      for (final y in [base.year - 1, base.year, base.year + 1]) {
+        final lm = LunarMonth.fromYm(y, c.isLeapMonth ? -c.month : c.month);
+        if (lm == null) continue;
+        final maxDay = lm.getDayCount();
+        final day = (c.day == 30 && maxDay == 29) ? 29 : c.day;
+        final s = Lunar.fromYmd(y, c.isLeapMonth ? -c.month : c.month, day)
+            .getSolar();
+        final d = DateTime(s.getYear(), s.getMonth(), s.getDay());
         if (!d.isBefore(base)) return d;
       }
     } catch (_) {

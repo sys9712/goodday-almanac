@@ -47,7 +47,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   final Color customColor;
   final double borderWidth;
   final double cardRadius;
-  final bool enablePaperTexture;
   final bool enableBlurSurface;
 
   const AlmanacTheme({
@@ -77,9 +76,18 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     required this.customColor,
     required this.borderWidth,
     required this.cardRadius,
-    required this.enablePaperTexture,
     required this.enableBlurSurface,
   });
+
+  /// 依背景色相對亮度自動回傳對比度較高的前景字色（白字或深墨字），
+  /// 避免暗色主題亮色色塊硬編 `Colors.white` 造成 WCAG 對比度不及格。
+  static Color contrastOn(Color background) {
+    const darkInk = Color(0xFF111315);
+    final bgLum = background.computeLuminance();
+    final whiteRatio = 1.05 / (bgLum + 0.05);
+    final darkRatio = (bgLum + 0.05) / (darkInk.computeLuminance() + 0.05);
+    return whiteRatio >= darkRatio ? Colors.white : darkInk;
+  }
 
   static const List<AlmanacThemeId> lightIds = [
     AlmanacThemeId.paper,
@@ -128,7 +136,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF1D5F9C),
     borderWidth: 0.9,
     cardRadius: 12.0,
-    enablePaperTexture: true,
     enableBlurSurface: false,
   );
 
@@ -160,7 +167,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF0369A1),
     borderWidth: 1.0,
     cardRadius: 16.0,
-    enablePaperTexture: false,
     enableBlurSurface: true,
   );
 
@@ -191,7 +197,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF004499),
     borderWidth: 1.5,
     cardRadius: 8.0,
-    enablePaperTexture: false,
     enableBlurSurface: false,
   );
 
@@ -222,7 +227,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF1B6690),
     borderWidth: 0.9,
     cardRadius: 12.0,
-    enablePaperTexture: false,
     enableBlurSurface: false,
   );
 
@@ -253,7 +257,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF1C6291),
     borderWidth: 0.9,
     cardRadius: 12.0,
-    enablePaperTexture: true,
     enableBlurSurface: false,
   );
 
@@ -284,7 +287,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF1F5D99),
     borderWidth: 0.9,
     cardRadius: 14.0,
-    enablePaperTexture: false,
     enableBlurSurface: false,
   );
 
@@ -315,7 +317,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF1E638E),
     borderWidth: 0.9,
     cardRadius: 12.0,
-    enablePaperTexture: false,
     enableBlurSurface: false,
   );
 
@@ -346,7 +347,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF1E5D9B),
     borderWidth: 0.9,
     cardRadius: 12.0,
-    enablePaperTexture: false,
     enableBlurSurface: false,
   );
 
@@ -379,7 +379,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF68C2F8),
     borderWidth: 0.9,
     cardRadius: 12.0,
-    enablePaperTexture: false,
     enableBlurSurface: false,
   );
 
@@ -410,7 +409,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF68C8F5),
     borderWidth: 0.9,
     cardRadius: 12.0,
-    enablePaperTexture: false,
     enableBlurSurface: false,
   );
 
@@ -441,7 +439,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF70C4FA),
     borderWidth: 0.9,
     cardRadius: 12.0,
-    enablePaperTexture: false,
     enableBlurSurface: false,
   );
 
@@ -472,7 +469,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     customColor: Color(0xFF75C2FF),
     borderWidth: 0.9,
     cardRadius: 12.0,
-    enablePaperTexture: false,
     enableBlurSurface: false,
   );
 
@@ -562,17 +558,20 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
   }
 
   ThemeData toThemeData() {
+    final onAccent = contrastOn(accent);
+    final onSecondary = contrastOn(saturdayColor);
+    final onError = contrastOn(jiColor);
     return ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme(
         brightness: isDark ? Brightness.dark : Brightness.light,
         primary: accent,
-        onPrimary: Colors.white,
+        onPrimary: onAccent,
         secondary: saturdayColor,
-        onSecondary: Colors.white,
+        onSecondary: onSecondary,
         tertiary: festivalColor,
         error: jiColor,
-        onError: Colors.white,
+        onError: onError,
         surface: surface,
         onSurface: textPrimary,
         outline: border,
@@ -588,7 +587,7 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
       chipTheme: ChipThemeData(
         backgroundColor: headerTint.withValues(alpha: 0.45),
         selectedColor: accent,
-        checkmarkColor: Colors.white,
+        checkmarkColor: onAccent,
         side: BorderSide(color: border, width: borderWidth),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
@@ -598,8 +597,8 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
-        secondaryLabelStyle: const TextStyle(
-          color: Colors.white,
+        secondaryLabelStyle: TextStyle(
+          color: onAccent,
           fontSize: 13,
           fontWeight: FontWeight.w700,
         ),
@@ -686,7 +685,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
     Color? customColor,
     double? borderWidth,
     double? cardRadius,
-    bool? enablePaperTexture,
     bool? enableBlurSurface,
   }) {
     return AlmanacTheme(
@@ -716,7 +714,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
       customColor: customColor ?? this.customColor,
       borderWidth: borderWidth ?? this.borderWidth,
       cardRadius: cardRadius ?? this.cardRadius,
-      enablePaperTexture: enablePaperTexture ?? this.enablePaperTexture,
       enableBlurSurface: enableBlurSurface ?? this.enableBlurSurface,
     );
   }
@@ -751,7 +748,6 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
       customColor: Color.lerp(customColor, other.customColor, t)!,
       borderWidth: borderWidth + (other.borderWidth - borderWidth) * t,
       cardRadius: cardRadius + (other.cardRadius - cardRadius) * t,
-      enablePaperTexture: t < 0.5 ? enablePaperTexture : other.enablePaperTexture,
       enableBlurSurface: t < 0.5 ? enableBlurSurface : other.enableBlurSurface,
     );
   }

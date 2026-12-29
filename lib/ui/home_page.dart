@@ -1,5 +1,4 @@
-import 'dart:ui';
-
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,9 +10,11 @@ import '../data/yi_ji_dict.dart';
 import '../models/day_almanac.dart';
 import '../models/user_settings.dart';
 import '../theme/almanac_themes.dart';
+import '../utils/date_format.dart';
 import '../utils/tray_sync.dart';
 import 'settings_page.dart';
 import 'tools_page.dart';
+import 'widgets/almanac_card.dart';
 import 'widgets/section_header.dart';
 
 class HomePage extends StatefulWidget {
@@ -44,11 +45,14 @@ class _HomePageState extends State<HomePage> {
   late DayAlmanac _almanac;
   late final ScrollController _scrollController;
 
-  // 快取當月每日黃曆，避免切換日期或展開折疊區時重複計算 30 天
+  // 快取當月每日黃曆與節慶，避免每次點選或展開折疊區重複計算 30 天
   int _cachedMonthKey = -1;
   List<DayAlmanac> _monthDaysCache = const [];
+  String _cachedFestivalKey = '';
+  List<List<FestivalItem>> _monthFestivalsCache = const [];
 
-  // 快取多區域假日、宗教節慶與自訂節日／手帳備忘
+  // 快取多區域假日、宗教節慶與自訂節日／手帳備忘（含競態序號）
+  int _overlayReqId = 0;
   final Set<String> _loadedHolidayKeys = {};
   final Map<String, List<HolidayItem>> _holidaysByDate = {};
   List<FestivalItem> _festivals = const [];
@@ -75,18 +79,29 @@ class _HomePageState extends State<HomePage> {
     super.didUpdateWidget(oldWidget);
     final regionChanged =
         oldWidget.settings.primaryRegion != widget.settings.primaryRegion ||
-            oldWidget.settings.additionalRegions !=
-                widget.settings.additionalRegions;
+            !setEquals(
+              oldWidget.settings.additionalRegions,
+              widget.settings.additionalRegions,
+            );
     if (regionChanged) {
       _loadedHolidayKeys.clear();
       _holidaysByDate.clear();
       _loadOverlaysForYear(_displayMonth.year);
     }
+    if (!setEquals(
+      oldWidget.settings.enabledFestivalCategories,
+      widget.settings.enabledFestivalCategories,
+    )) {
+      _cachedFestivalKey = '';
+    }
   }
 
   Future<void> _loadOverlaysForYear(int year) async {
-    final key =
-        '${widget.settings.primaryRegion}|${(widget.settings.additionalRegions.toList()..sort()).join(",")}|$year';
+    final reqId = ++_overlayReqId;
+    final primary = widget.settings.primaryRegion;
+    final additional = Set<String>.from(widget.settings.additionalRegions);
+    final sortedAdditional = (additional.toList()..sort()).join(',');
+    final key = '$primary|$sortedAdditional|$year';
     final needFests = _festivals.isEmpty;
     final needHols = !_loadedHolidayKeys.contains(key);
 
@@ -94,23 +109,50 @@ class _HomePageState extends State<HomePage> {
         needFests ? await HolidayRepository.loadFestivals() : _festivals;
     final merged = needHols
         ? await HolidayRepository.loadMergedByDate(
-            primaryRegion: widget.settings.primaryRegion,
-            additionalRegions: widget.settings.additionalRegions,
+            primaryRegion: primary,
+            additionalRegions: additional,
             year: year,
           )
         : const <String, List<HolidayItem>>{};
     final custom = await CustomFestivalStore.load();
     if (!mounted) return;
+    // 丟棄過期區域的舊請求，避免快切區域時覆蓋最新假日資料
+    final stillCurrentRegion = primary == widget.settings.primaryRegion &&
+        setEquals(additional, widget.settings.additionalRegions);
+    if (reqId != _overlayReqId && !stillCurrentRegion) return;
     setState(() {
-      _festivals = fests;
+      if (needFests) {
+        _festivals = fests;
+        _cachedFestivalKey = '';
+      }
       _customData = custom;
-      if (needHols) {
+      if (needHols && stillCurrentRegion) {
         _loadedHolidayKeys.add(key);
         merged.forEach((date, list) {
           _holidaysByDate[date] = list;
         });
       }
     });
+  }
+
+  void _ensureMonthFestivalCache() {
+    final cats = (widget.settings.enabledFestivalCategories.toList()..sort())
+        .join(',');
+    final key = '$_cachedMonthKey|${_festivals.length}|$cats';
+    if (_cachedFestivalKey == key &&
+        _monthFestivalsCache.length == _monthDaysCache.length) {
+      return;
+    }
+    _monthFestivalsCache = _monthDaysCache
+        .map(
+          (info) => VariableFestivalCalc.matchDate(
+            info.solarDate,
+            _festivals,
+            widget.settings.enabledFestivalCategories,
+          ),
+        )
+        .toList(growable: false);
+    _cachedFestivalKey = key;
   }
 
   List<CustomFestivalEntry> _matchCustomDates(DayAlmanac info) {
@@ -135,9 +177,6 @@ class _HomePageState extends State<HomePage> {
     }).toList();
   }
 
-  String _dateKey(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
   @override
   void dispose() {
     _scrollController.dispose();
@@ -154,6 +193,7 @@ class _HomePageState extends State<HomePage> {
       growable: false,
     );
     _cachedMonthKey = key;
+    _cachedFestivalKey = '';
   }
 
   void _syncTodayToTray(DayAlmanac d) {
@@ -165,7 +205,11 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  void _selectDate(DateTime date, {bool syncMonth = true}) {
+  void _selectDate(
+    DateTime date, {
+    bool syncMonth = true,
+    bool switchToCalendar = true,
+  }) {
     try {
       HapticFeedback.lightImpact();
       final targetMonth = DateTime(date.year, date.month, 1);
@@ -177,7 +221,7 @@ class _HomePageState extends State<HomePage> {
             })()
           : AlmanacEngine.getDay(date);
       setState(() {
-        _tabIndex = 0;
+        if (switchToCalendar) _tabIndex = 0;
         _selectedDate = day.solarDate;
         if (syncMonth) _displayMonth = targetMonth;
         _almanac = day;
@@ -290,7 +334,8 @@ class _HomePageState extends State<HomePage> {
                                 FilledButton.icon(
                                   style: FilledButton.styleFrom(
                                     backgroundColor: t.accent,
-                                    foregroundColor: Colors.white,
+                                    foregroundColor:
+                                        AlmanacTheme.contrastOn(t.accent),
                                   ),
                                   onPressed: () async {
                                     Navigator.pop(ctx);
@@ -301,7 +346,8 @@ class _HomePageState extends State<HomePage> {
                                       lastDate: DateTime(AlmanacEngine.maxYear, 12, 31),
                                       locale: const Locale('zh', 'TW'),
                                     );
-                                    if (picked != null) _selectDate(picked);
+                                    if (!mounted || picked == null) return;
+                                    _selectDate(picked);
                                   },
                                   icon: const Icon(Icons.calendar_today_outlined, size: 18),
                                   label: const Text('開啟國曆日期選擇器'),
@@ -397,7 +443,8 @@ class _HomePageState extends State<HomePage> {
                                 FilledButton(
                                   style: FilledButton.styleFrom(
                                     backgroundColor: t.accent,
-                                    foregroundColor: Colors.white,
+                                    foregroundColor:
+                                        AlmanacTheme.contrastOn(t.accent),
                                   ),
                                   onPressed: () {
                                     try {
@@ -567,27 +614,8 @@ class _HomePageState extends State<HomePage> {
   Widget _panel({
     required Widget child,
     EdgeInsetsGeometry padding = const EdgeInsets.all(16),
-  }) {
-    final t = context.almanacTheme;
-    final box = Container(
-      width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(t.cardRadius),
-        border: Border.all(color: t.border, width: t.borderWidth),
-      ),
-      child: child,
-    );
-    if (!t.enableBlurSurface) return box;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(t.cardRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: box,
-      ),
-    );
-  }
+  }) =>
+      AlmanacCard(padding: padding, allowBlur: true, child: child);
 
   Widget _buildCalendarCard() {
     final t = context.almanacTheme;
@@ -597,6 +625,7 @@ class _HomePageState extends State<HomePage> {
     final year = _displayMonth.year;
     final month = _displayMonth.month;
     _ensureMonthCache(_displayMonth);
+    _ensureMonthFestivalCache();
     final firstDay = DateTime(year, month, 1);
     final leadingBlanks =
         mondayFirst ? firstDay.weekday - 1 : firstDay.weekday % 7;
@@ -741,7 +770,8 @@ class _HomePageState extends State<HomePage> {
                       (info.lunarDay == 1 || info.lunarDay == 15);
                   final isZuoya = showZuoya &&
                       (info.lunarDay == 2 || info.lunarDay == 16);
-                  final dayHolidays = _holidaysByDate[_dateKey(date)] ?? const [];
+                  final dayHolidays =
+                      _holidaysByDate[formatIsoDate(date)] ?? const [];
                   final primaryHoliday = showNational
                       ? dayHolidays.cast<HolidayItem?>().firstWhere(
                             (h) => h!.isOffDay,
@@ -751,11 +781,7 @@ class _HomePageState extends State<HomePage> {
                   final isNationalHoliday = primaryHoliday != null;
                   final isMakeupWork = showMakeup &&
                       dayHolidays.any((h) => h.type == 'makeup_work');
-                  final matchedFestivals = VariableFestivalCalc.matchDate(
-                    date,
-                    _festivals,
-                    widget.settings.enabledFestivalCategories,
-                  );
+                  final matchedFestivals = _monthFestivalsCache[dayNum - 1];
                   final matchedCustom = _matchCustomDates(info);
                   final hasCustom = matchedCustom.isNotEmpty;
                   final hasFestival = matchedFestivals.isNotEmpty;
@@ -785,8 +811,9 @@ class _HomePageState extends State<HomePage> {
                                               info.lunarDateText.indexOf('月') + 1,
                                             ));
 
+                  final onSelected = AlmanacTheme.contrastOn(t.accent);
                   final Color dayNumberColor = isSelected
-                      ? Colors.white
+                      ? onSelected
                       : isNationalHoliday
                           ? t.holidayColor
                           : isMakeupWork
@@ -798,7 +825,7 @@ class _HomePageState extends State<HomePage> {
                                       : t.textPrimary;
 
                   final Color subColor = isSelected
-                      ? Colors.white.withValues(alpha: 0.94)
+                      ? onSelected.withValues(alpha: 0.94)
                       : isToday
                           ? t.yiColor
                           : isNationalHoliday
@@ -932,7 +959,7 @@ class _HomePageState extends State<HomePage> {
                                         height: 4,
                                         decoration: BoxDecoration(
                                           color: isSelected
-                                              ? Colors.white
+                                              ? onSelected
                                               : dotColor,
                                           shape: BoxShape.circle,
                                         ),
@@ -1041,7 +1068,8 @@ class _HomePageState extends State<HomePage> {
     final isSelectedToday = d.solarDate.year == now.year &&
         d.solarDate.month == now.month &&
         d.solarDate.day == now.day;
-    final selectedHolidays = _holidaysByDate[_dateKey(d.solarDate)] ?? const [];
+    final selectedHolidays =
+        _holidaysByDate[formatIsoDate(d.solarDate)] ?? const [];
     final selectedFestivals = VariableFestivalCalc.matchDate(
       d.solarDate,
       _festivals,
@@ -1355,6 +1383,8 @@ class _HomePageState extends State<HomePage> {
                         selectedDay: _almanac,
                         settings: widget.settings,
                         onJumpToDate: (date) => _selectDate(date),
+                        onSyncDate: (date) =>
+                            _selectDate(date, switchToCalendar: false),
                         onSettingsChanged: widget.onSettingsChanged,
                       )
                     : _buildCalendarTab(),

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/day_almanac.dart';
 import '../theme/almanac_themes.dart';
+import '../utils/date_format.dart';
+import '../utils/file_download.dart';
 
 /// IG 限動（9:16）與 LINE 群組（1:1）美圖分享卡預覽與渲染
 Future<void> showShareCardModal(BuildContext context, DayAlmanac day) {
@@ -192,6 +194,7 @@ Future<void> showShareCardModal(BuildContext context, DayAlmanac day) {
                         final txt =
                             '【看好日 GoodDay】\n${day.solarDateText}（${day.weekdayText}）\n農曆：${day.lunarDateText}\n干支：${day.yearGanZhi} · ${day.monthGanZhi} · ${day.dayGanZhi}\n沖煞：${day.chongSha}\n宜：${day.yi.join("、")}\n忌：${day.ji.join("、")}';
                         await Clipboard.setData(ClipboardData(text: txt));
+                        if (!context.mounted) return;
                         messenger.showSnackBar(
                           const SnackBar(content: Text('已複製純文字分享內容')),
                         );
@@ -205,7 +208,7 @@ Future<void> showShareCardModal(BuildContext context, DayAlmanac day) {
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
                         backgroundColor: t.accent,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AlmanacTheme.contrastOn(t.accent),
                       ),
                       onPressed: () async {
                         try {
@@ -216,16 +219,29 @@ Future<void> showShareCardModal(BuildContext context, DayAlmanac day) {
                           final bytes = await img.toByteData(
                             format: ui.ImageByteFormat.png,
                           );
+                          if (!ctx.mounted) return;
                           if (bytes != null) {
-                            final kb = (bytes.lengthInBytes / 1024).round();
-                            setS(() => renderStatus = '已產生高解析 PNG（約 $kb KB），可截圖或後續接原生分享。');
+                            final pngBytes = bytes.buffer.asUint8List();
+                            final kb = (pngBytes.lengthInBytes / 1024).round();
+                            final downloaded = downloadBytesFile(
+                              filename:
+                                  'goodday-${formatIsoDate(day.solarDate)}.png',
+                              bytes: pngBytes,
+                              mimeType: 'image/png',
+                            );
+                            setS(
+                              () => renderStatus = downloaded
+                                  ? '已產生並開始下載 PNG 圖卡（約 $kb KB）。'
+                                  : '已產生高解析 PNG（約 $kb KB），目前環境不支援直接存檔，請截圖分享。',
+                            );
                           }
                         } catch (_) {
+                          if (!ctx.mounted) return;
                           setS(() => renderStatus = '圖卡已就緒，可直接截圖分享。');
                         }
                       },
                       icon: const Icon(Icons.image_outlined, size: 16),
-                      label: const Text('渲染圖卡'),
+                      label: const Text('匯出圖卡'),
                     ),
                   ),
                 ],

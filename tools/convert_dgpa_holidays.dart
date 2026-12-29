@@ -1,6 +1,31 @@
 import 'dart:convert';
 import 'dart:io';
 
+/// 解析單行 RFC 4180 CSV（支援引號內逗號與跳脫雙引號 `""`）。
+List<String> _parseCsvLine(String line) {
+  final cols = <String>[];
+  final buf = StringBuffer();
+  var inQuotes = false;
+  for (var i = 0; i < line.length; i++) {
+    final ch = line[i];
+    if (ch == '"') {
+      if (inQuotes && i + 1 < line.length && line[i + 1] == '"') {
+        buf.write('"');
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch == ',' && !inQuotes) {
+      cols.add(buf.toString().trim());
+      buf.clear();
+    } else {
+      buf.write(ch);
+    }
+  }
+  cols.add(buf.toString().trim());
+  return cols;
+}
+
 /// 台灣行政院人事行政總處 CSV → 專案統一假日 JSON 轉檔腳本
 /// 用法：`dart run tools/convert_dgpa_holidays.dart <input.csv> <year> <output.json>`
 void main(List<String> args) {
@@ -21,10 +46,10 @@ void main(List<String> args) {
   for (var i = 1; i < lines.length; i++) {
     final line = lines[i].trim();
     if (line.isEmpty) continue;
-    final cols = line.split(',').map((s) => s.replaceAll('"', '').trim()).toList();
+    final cols = _parseCsvLine(line);
     if (cols.length < 4) continue;
     final rawDate = cols[0];
-    if (rawDate.length != 8) continue;
+    if (!RegExp(r'^\d{8}$').hasMatch(rawDate)) continue;
     final formatted =
         '${rawDate.substring(0, 4)}-${rawDate.substring(4, 6)}-${rawDate.substring(6, 8)}';
     final isOff = cols[2] == '2' || cols[2] == '是';

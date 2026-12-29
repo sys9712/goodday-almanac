@@ -54,6 +54,43 @@ void main() {
           reason: '${t.displayName}.$name contrast $ratio < 4.5',
         );
       });
+
+      final td = t.toThemeData();
+      expect(
+        _contrastRatio(td.colorScheme.onPrimary, td.colorScheme.primary),
+        greaterThanOrEqualTo(4.5),
+        reason: '${t.displayName} onPrimary vs primary contrast < 4.5',
+      );
+      expect(
+        _contrastRatio(td.colorScheme.onSecondary, td.colorScheme.secondary),
+        greaterThanOrEqualTo(4.5),
+        reason: '${t.displayName} onSecondary vs secondary contrast < 4.5',
+      );
+      expect(
+        _contrastRatio(td.colorScheme.onError, td.colorScheme.error),
+        greaterThanOrEqualTo(4.5),
+        reason: '${t.displayName} onError vs error contrast < 4.5',
+      );
+
+      for (final entry in {
+        'accent': t.accent,
+        'saturdayColor': t.saturdayColor,
+        'holidayColor': t.holidayColor,
+        'makeupColor': t.makeupColor,
+        'solarTermColor': t.solarTermColor,
+        'festivalColor': t.festivalColor,
+        'customColor': t.customColor,
+        'headingColor': t.headingColor,
+      }.entries) {
+        final onFg = AlmanacTheme.contrastOn(entry.value);
+        final ratio = _contrastRatio(onFg, entry.value);
+        expect(
+          ratio,
+          greaterThanOrEqualTo(4.5),
+          reason:
+              '${t.displayName} contrastOn(${entry.key}) ratio $ratio < 4.5',
+        );
+      }
     }
   });
 }

@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"strings"
 	"sync"
 	"time"
 
@@ -22,6 +23,7 @@ var embeddedWeb embed.FS
 
 const (
 	appTitle     = "看好日 GoodDay Almanac"
+	fixedAddr    = "127.0.0.1:18868"
 	windowWidth  = 500
 	windowHeight = 840
 )
@@ -91,6 +93,12 @@ func openExternalURL(url string) {
 	_ = cmd.Start()
 }
 
+// isAllowedLocalOrigin 防止其他網站透過本機 CSRF 竄改系統列或觸發開啟視窗
+func isAllowedLocalOrigin(r *http.Request, expectedOrigin string) bool {
+	origin := r.Header.Get("Origin")
+	return origin == "" || origin == expectedOrigin
+}
+
 func main() {
 	// 子行程模式：僅開啟原生獨立視窗（WebView2 / WKWebView / WebKitGTK），
 	// 與常駐系統列（systray）分離，避免三平台主執行緒事件迴圈衝突。
@@ -107,9 +115,19 @@ func main() {
 		return
 	}
 
-	// 優先使用固定連接埠，確保 localStorage 設定跨次啟動可保留
-	ln, err := net.Listen("tcp", "127.0.0.1:18868")
+	// 固定連接埠確保 localStorage 設定跨次啟動可保留；
+	// 若已被既有實例佔用，改送 POST /_open 喚醒既有視窗，避免另開隨機埠導致設定看似遺失。
+	ln, err := net.Listen("tcp", fixedAddr)
 	if err != nil {
+		client := &http.Client{Timeout: 800 * time.Millisecond}
+		resp, reqErr := client.Post("http://"+fixedAddr+"/_open", "application/json", nil)
+		if reqErr == nil {
+			_ = resp.Body.Close()
+			if resp.StatusCode == http.StatusNoContent {
+				return
+			}
+		}
+		// 僅在固定埠確實由其他非本程式服務佔用時才退回隨機埠
 		ln, err = net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {
 			return
@@ -117,11 +135,33 @@ func main() {
 	}
 	url := fmt.Sprintf("http://%s", ln.Addr().String())
 
+	win := &windowController{}
 	var mSummary *systray.MenuItem
 	mux := http.NewServeMux()
+	mux.HandleFunc("/_open", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if !isAllowedLocalOrigin(r, url) {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		win.open(url)
+		w.WriteHeader(http.StatusNoContent)
+	})
 	mux.HandleFunc("/_tray", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if !isAllowedLocalOrigin(r, url) {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		ct := strings.ToLower(r.Header.Get("Content-Type"))
+		if !strings.HasPrefix(ct, "application/json") {
+			w.WriteHeader(http.StatusUnsupportedMediaType)
 			return
 		}
 		var p trayPayload
@@ -139,8 +179,6 @@ func main() {
 
 	server := &http.Server{Handler: mux}
 	go func() { _ = server.Serve(ln) }()
-
-	win := &windowController{}
 
 	systray.Run(func() {
 		systray.SetTemplateIcon(trayIconBytes, trayIconBytes)

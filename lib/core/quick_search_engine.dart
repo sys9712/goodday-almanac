@@ -1,3 +1,6 @@
+import 'package:lunar/lunar.dart';
+
+import '../utils/date_format.dart';
 import 'almanac_engine.dart';
 import 'auspicious_finder.dart';
 import 'variable_festival_calc.dart';
@@ -34,6 +37,7 @@ class QuickSearchEngine {
     required DateTime today,
     List<FestivalItem> festivals = const [],
     Set<String> holidayDates = const {},
+    Set<String> makeupDates = const {},
     int maxResults = 10,
   }) {
     final q = query.trim();
@@ -64,7 +68,7 @@ class QuickSearchEngine {
     if (q.contains('初一') || q.contains('十五')) {
       final targetDay = q.contains('十五') ? 15 : 1;
       for (var i = 0; i < 40; i++) {
-        final cur = base.add(Duration(days: i));
+        final cur = addCalendarDays(base, i);
         final info = AlmanacEngine.getDay(cur);
         if (info.lunarDay == targetDay) {
           results.add(QuickSearchResult(
@@ -78,25 +82,39 @@ class QuickSearchEngine {
       if (results.isNotEmpty) return results;
     }
 
-    // 3. 農曆 M月D 或 農曆M/D
+    // 3. 農曆 M月D 或 農曆M/D（從 base.year - 1 起找，修正年初搜尋農曆 11–12 月會跳到隔年的問題）
     final lunarMatch = RegExp(r'農曆\s*(\d{1,2})[月/](\d{1,2})').firstMatch(q);
     if (lunarMatch != null) {
       final m = int.parse(lunarMatch.group(1)!);
       final d = int.parse(lunarMatch.group(2)!);
-      try {
-        var solar = AlmanacEngine.lunarToSolar(year: base.year, month: m, day: d);
-        if (solar.isBefore(base)) {
-          solar = AlmanacEngine.lunarToSolar(year: base.year + 1, month: m, day: d);
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 30) {
+        for (final lunarYear in [base.year - 1, base.year, base.year + 1]) {
+          if (lunarYear < AlmanacEngine.minYear ||
+              lunarYear > AlmanacEngine.maxYear) {
+            continue;
+          }
+          final lm = LunarMonth.fromYm(lunarYear, m);
+          if (lm == null) continue;
+          final safeDay = (d == 30 && lm.getDayCount() == 29) ? 29 : d;
+          try {
+            final solar = AlmanacEngine.lunarToSolar(
+              year: lunarYear,
+              month: m,
+              day: safeDay,
+            );
+            if (!solar.isBefore(base)) {
+              final info = AlmanacEngine.getDay(solar);
+              return [
+                QuickSearchResult(
+                  date: solar,
+                  title: '農曆 $m 月 $d 日 → ${info.solarDateText}',
+                  subtitle: '${info.weekdayText} · ${info.chongSha}',
+                ),
+              ];
+            }
+          } catch (_) {}
         }
-        final info = AlmanacEngine.getDay(solar);
-        return [
-          QuickSearchResult(
-            date: solar,
-            title: '農曆 $m 月 $d 日 → ${info.solarDateText}',
-            subtitle: '${info.weekdayText} · ${info.chongSha}',
-          ),
-        ];
-      } catch (_) {}
+      }
     }
 
     // 4. 節慶名稱模糊比對
@@ -142,11 +160,12 @@ class QuickSearchEngine {
         AuspiciousQuery(
           event: matchedEvent,
           startDate: base,
-          endDate: base.add(const Duration(days: 60)),
+          endDate: addCalendarDays(base, 60),
           excludeZodiac: excludeZodiac,
           weekendOrHolidayOnly: weekendOnly,
         ),
         holidayDates: holidayDates,
+        makeupDates: makeupDates,
       );
       for (final d in hits.take(maxResults)) {
         results.add(QuickSearchResult(
@@ -160,7 +179,7 @@ class QuickSearchEngine {
     // 6. 節氣比對（往後掃 366 天）
     if (results.isEmpty && q.length >= 2) {
       for (var i = 0; i < 366; i++) {
-        final cur = base.add(Duration(days: i));
+        final cur = addCalendarDays(base, i);
         final info = AlmanacEngine.getDay(cur);
         if (info.solarTerm != null && info.solarTerm!.contains(q)) {
           results.add(QuickSearchResult(

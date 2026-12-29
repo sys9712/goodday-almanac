@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:lunar/lunar.dart';
+
+import '../utils/date_format.dart';
 
 class IcsEvent {
   final String uid;
@@ -16,14 +20,24 @@ class IcsEvent {
 
 /// 標準 RFC 5545 `.ics` 行事曆產生器＋Google Calendar 深連結
 class IcsExporter {
-  static String _fmtDate(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}${d.month.toString().padLeft(2, '0')}${d.day.toString().padLeft(2, '0')}';
-
   static String _escape(String s) => s
+      .replaceAll('\r\n', '\n')
+      .replaceAll('\r', '\n')
       .replaceAll('\\', '\\\\')
       .replaceAll(';', r'\;')
       .replaceAll(',', r'\,')
       .replaceAll('\n', r'\n');
+
+  /// 產生跨平台、跨次執行穩定的確定性短雜湊（FNV-1a 32-bit hex），
+  /// 取代不保證穩定的 `String.hashCode`，避免重複匯入 `.ics` 產生重複事件。
+  static String _stableUidTag(String input) {
+    var hash = 0x811c9dc5;
+    for (final byte in utf8.encode(input)) {
+      hash ^= byte;
+      hash = (hash * 0x01000193) & 0xffffffff;
+    }
+    return hash.toRadixString(16).padLeft(8, '0');
+  }
 
   /// 將單一農曆日期展開為未來 N 年對應之國曆事件清單（小月 30→29 自動提前）
   static List<IcsEvent> expandLunarYears({
@@ -36,6 +50,7 @@ class IcsExporter {
     String note = '',
   }) {
     final events = <IcsEvent>[];
+    final tag = _stableUidTag('$title|${isLeapMonth ? 'L' : 'N'}-$lunarMonth-$lunarDay');
     for (var y = startYear; y < startYear + years; y++) {
       try {
         final lm = LunarMonth.fromYm(y, isLeapMonth ? -lunarMonth : lunarMonth);
@@ -50,7 +65,7 @@ class IcsExporter {
             ? '（該年農曆小月無三十，自動調整為廿九）$note'
             : note;
         events.add(IcsEvent(
-          uid: 'goodday-lunar-$y-$lunarMonth-$lunarDay-${title.hashCode}@goodday.local',
+          uid: 'goodday-lunar-$y-$lunarMonth-$lunarDay-$tag@goodday.local',
           summary: title,
           date: date,
           description: adjustedNote,
@@ -71,10 +86,10 @@ class IcsExporter {
       ..write('CALSCALE:GREGORIAN\r\n')
       ..write('X-WR-CALNAME:${_escape(calendarName)}\r\n');
 
-    final stamp = _fmtDate(DateTime.now());
+    final stamp = formatCompactDate(DateTime.now().toUtc());
     for (final e in events) {
-      final start = _fmtDate(e.date);
-      final end = _fmtDate(e.date.add(const Duration(days: 1)));
+      final start = formatCompactDate(e.date);
+      final end = formatCompactDate(addCalendarDays(e.date, 1));
       sb
         ..write('BEGIN:VEVENT\r\n')
         ..write('UID:${e.uid}\r\n')
@@ -97,8 +112,8 @@ class IcsExporter {
     required DateTime date,
     String details = '',
   }) {
-    final start = _fmtDate(date);
-    final end = _fmtDate(date.add(const Duration(days: 1)));
+    final start = formatCompactDate(date);
+    final end = formatCompactDate(addCalendarDays(date, 1));
     return Uri.https('calendar.google.com', '/calendar/render', {
       'action': 'TEMPLATE',
       'text': title,

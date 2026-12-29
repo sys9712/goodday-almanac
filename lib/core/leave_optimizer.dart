@@ -1,3 +1,5 @@
+import '../utils/date_format.dart';
+
 /// 連假與請假攻略單筆建議
 class LeavePlan {
   final DateTime startDate;
@@ -32,8 +34,8 @@ class LeaveOptimizer {
     final end = DateTime(year, 12, 31);
     final days = <DateTime>[];
     final isOff = <bool>[];
-    for (var cur = start; !cur.isAfter(end); cur = cur.add(const Duration(days: 1))) {
-      final key = _fmt(cur);
+    for (var cur = start; !cur.isAfter(end); cur = addCalendarDays(cur, 1)) {
+      final key = formatIsoDate(cur);
       final weekend = cur.weekday == DateTime.saturday || cur.weekday == DateTime.sunday;
       days.add(cur);
       isOff.add((weekend && !makeupDates.contains(key)) || holidayDates.contains(key));
@@ -114,7 +116,4 @@ class LeaveOptimizer {
     }
     return sb.toString().trim();
   }
-
-  static String _fmt(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }

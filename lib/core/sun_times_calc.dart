@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import '../utils/date_format.dart';
+
 class CityCoord {
   final String id;
   final String name;
@@ -58,8 +60,7 @@ class SunTimesCalc {
   static double _radToDeg(double r) => r * 180.0 / math.pi;
 
   static int _dayOfYear(DateTime date) {
-    final start = DateTime(date.year, 1, 1);
-    return date.difference(start).inDays + 1;
+    return calendarDaysBetween(DateTime(date.year, 1, 1), date) + 1;
   }
 
   static String _fmtMinutes(double totalMinutes) {

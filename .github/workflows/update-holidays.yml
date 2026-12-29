@@ -1,17 +1,14 @@
 name: Update Taiwan DGPA Holidays
 
 on:
-  schedule:
-    # 每年 6 月 15 日 UTC 02:00（人事行政總處通常於 5–6 月公告隔年日曆）
-    - cron: "0 2 15 6 *"
   workflow_dispatch:
     inputs:
       year:
-        description: "要更新的西元年份（例：2027）"
+        description: "要更新的西元年份（例：2028）"
         required: true
         type: string
       csv_url:
-        description: "人事行政總處 CSV 下載網址"
+        description: "人事行政總處 CSV 下載網址（限 https://）"
         required: true
         type: string
 
@@ -25,9 +22,27 @@ jobs:
           channel: stable
           flutter-version: "3.50.0"
           cache: true
-      - name: Convert CSV when URL is provided
-        if: ${{ inputs.csv_url != '' && inputs.year != '' }}
+      - name: Convert DGPA CSV to holiday JSON
+        env:
+          CSV_URL: ${{ inputs.csv_url }}
+          TARGET_YEAR: ${{ inputs.year }}
         run: |
-          curl -fsSL "${{ inputs.csv_url }}" -o /tmp/dgpa.csv
-          dart run tools/convert_dgpa_holidays.dart /tmp/dgpa.csv "${{ inputs.year }}" "assets/data/holidays/tw_${{ inputs.year }}.json"
+          set -euo pipefail
+          if [[ ! "$TARGET_YEAR" =~ ^[0-9]{4}$ ]]; then
+            echo "錯誤：year 必須為 4 位數字" >&2
+            exit 1
+          fi
+          if [[ ! "$CSV_URL" =~ ^https:// ]]; then
+            echo "錯誤：csv_url 必須以 https:// 開頭" >&2
+            exit 1
+          fi
+          OUT="assets/data/holidays/tw_${TARGET_YEAR}.json"
+          curl -fsSL "$CSV_URL" -o /tmp/dgpa.csv
+          dart run tools/convert_dgpa_holidays.dart /tmp/dgpa.csv "$TARGET_YEAR" "$OUT"
           git status --short
+      - name: Upload converted holiday JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: tw-holidays-${{ inputs.year }}
+          path: assets/data/holidays/tw_${{ inputs.year }}.json
+          retention-days: 14

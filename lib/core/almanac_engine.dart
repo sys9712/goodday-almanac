@@ -1,6 +1,7 @@
 import 'package:lunar/lunar.dart';
 
 import '../models/day_almanac.dart';
+import '../utils/date_format.dart';
 import '../utils/s2t.dart';
 
 /// 邊界日期超出 1900–2100 年時拋出之明確例外
@@ -85,7 +86,7 @@ class AlmanacEngine {
       nextSolar.getMonth(),
       nextSolar.getDay(),
     );
-    final diffDays = nextDate.difference(normalized).inDays;
+    final diffDays = calendarDaysBetween(normalized, nextDate);
     final nextJqName = toTraditionalChinese(nextJq.getName());
     final nextHint = jieQi.isNotEmpty
         ? '今日節氣：$jieQi${termTime != null ? ' ($termTime)' : ''}'

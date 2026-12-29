@@ -1,4 +1,5 @@
 import '../models/day_almanac.dart';
+import '../utils/date_format.dart';
 import 'almanac_engine.dart';
 
 /// 大眾版條件篩選吉日查詢條件（即查即用，不儲存個資）
@@ -58,8 +59,9 @@ class AuspiciousFinder {
         ? const ['立券', '交易', '立券交易']
         : [query.event];
 
-    for (var cur = start; !cur.isAfter(end); cur = cur.add(const Duration(days: 1))) {
-      final key = _dateKey(cur);
+    // 使用日曆日步進，避免 DST 轉換日重複掃描同一天或漏掉隔日
+    for (var cur = start; !cur.isAfter(end); cur = addCalendarDays(cur, 1)) {
+      final key = formatIsoDate(cur);
       final isWeekend =
           cur.weekday == DateTime.saturday || cur.weekday == DateTime.sunday;
       final isOff = (isWeekend && !makeupDates.contains(key)) ||
@@ -89,7 +91,7 @@ class AuspiciousFinder {
     final sb = StringBuffer()
       ..writeln('【看好日 · ${query.event}吉日篩選】')
       ..writeln(
-        '區間：${_dateKey(query.startDate)} ～ ${_dateKey(query.endDate)}'
+        '區間：${formatIsoDate(query.startDate)} ～ ${formatIsoDate(query.endDate)}'
         '${query.excludeZodiac != null && query.excludeZodiac!.isNotEmpty ? '｜排除沖${query.excludeZodiac}' : ''}'
         '${query.weekendOrHolidayOnly ? '｜僅週末假日' : ''}',
       );
@@ -106,7 +108,4 @@ class AuspiciousFinder {
     }
     return sb.toString().trim();
   }
-
-  static String _dateKey(DateTime d) =>
-      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }

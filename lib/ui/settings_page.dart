@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/variable_festival_calc.dart';
 import '../models/user_settings.dart';
 import '../theme/almanac_themes.dart';
+import 'widgets/almanac_card.dart';
 import 'widgets/section_header.dart';
 
 /// 獨立「設定」分頁（由底部工作列直接切換）
@@ -16,19 +17,8 @@ class SettingsPage extends StatelessWidget {
     required this.onSettingsChanged,
   });
 
-  Widget _sectionCard(BuildContext context, {required Widget child}) {
-    final t = context.almanacTheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(t.cardRadius),
-        border: Border.all(color: t.border, width: t.borderWidth),
-      ),
-      child: child,
-    );
-  }
+  Widget _sectionCard(BuildContext context, {required Widget child}) =>
+      AlmanacCard(child: child);
 
   Color _systemCategoryColor(AlmanacTheme t, SystemCategory cat) {
     return switch (cat) {
@@ -122,44 +112,47 @@ class SettingsPage extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: selected ? Colors.white : theme.accent,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 2),
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  color: selected
-                                      ? Colors.white.withValues(alpha: 0.8)
-                                      : theme.saturdayColor,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  theme.displayName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: BoxDecoration(
                                     color: selected
-                                        ? Colors.white
-                                        : theme.textPrimary,
-                                    fontSize: 11.5,
-                                    fontWeight: selected
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
+                                        ? AlmanacTheme.contrastOn(theme.accent)
+                                        : theme.accent,
+                                    shape: BoxShape.circle,
                                   ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 2),
+                                Container(
+                                  width: 6,
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? AlmanacTheme.contrastOn(theme.accent)
+                                            .withValues(alpha: 0.8)
+                                        : theme.saturdayColor,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    theme.displayName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: selected
+                                          ? AlmanacTheme.contrastOn(theme.accent)
+                                          : theme.textPrimary,
+                                      fontSize: 11.5,
+                                      fontWeight: selected
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                              ],
                           ),
                         ),
                       ),
@@ -527,6 +520,7 @@ class _SettingChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.almanacTheme;
     final c = accentColor ?? t.accent;
+    final onSelected = AlmanacTheme.contrastOn(c);
     return InkWell(
       borderRadius: BorderRadius.circular(999),
       onTap: onTap,
@@ -553,7 +547,7 @@ class _SettingChip extends StatelessWidget {
                 width: 11,
                 height: 11,
                 decoration: BoxDecoration(
-                  color: selected ? Colors.white : swatch,
+                  color: selected ? onSelected : swatch,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -564,7 +558,7 @@ class _SettingChip extends StatelessWidget {
                   height: 8,
                   decoration: BoxDecoration(
                     color: selected
-                        ? Colors.white.withValues(alpha: 0.78)
+                        ? onSelected.withValues(alpha: 0.78)
                         : secondarySwatch,
                     shape: BoxShape.circle,
                   ),
@@ -575,7 +569,7 @@ class _SettingChip extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: selected ? Colors.white : t.textPrimary,
+                color: selected ? onSelected : t.textPrimary,
                 fontSize: 13,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),

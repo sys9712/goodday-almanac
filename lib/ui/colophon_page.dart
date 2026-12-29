@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -9,6 +10,8 @@ import '../core/calligraphy_colophon_time.dart';
 import '../core/colophon_generator.dart';
 import '../models/day_almanac.dart';
 import '../theme/almanac_themes.dart';
+import '../utils/date_format.dart';
+import 'widgets/almanac_card.dart';
 import 'widgets/section_header.dart';
 
 /// 獨立頁面：書畫落款日期產生器（依 Google Drive「落款」資料表設計）
@@ -44,6 +47,7 @@ class _ColophonPageState extends State<ColophonPage> {
   bool _includeSolarTerm = false;
   String _selectedVerb = '書';
   final _authorCtrl = TextEditingController();
+  Timer? _authorSaveTimer;
 
   @override
   void initState() {
@@ -59,6 +63,10 @@ class _ColophonPageState extends State<ColophonPage> {
 
   @override
   void dispose() {
+    if (_authorSaveTimer?.isActive ?? false) {
+      _authorSaveTimer!.cancel();
+      _savePrefs();
+    }
     _authorCtrl.dispose();
     super.dispose();
   }
@@ -66,13 +74,15 @@ class _ColophonPageState extends State<ColophonPage> {
   Future<void> _initDataAndPrefs() async {
     try {
       final loaded = await ColophonTimeData.loadFromAssets();
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_prefsKey);
       Map<String, dynamic>? saved;
-      if (raw != null && raw.isNotEmpty) {
-        try {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        final raw = prefs.getString(_prefsKey);
+        if (raw != null && raw.isNotEmpty) {
           saved = jsonDecode(raw) as Map<String, dynamic>;
-        } catch (_) {}
+        }
+      } catch (_) {
+        // 無痕模式或受限環境無法讀取偏好時維持預設值
       }
       if (!mounted) return;
       setState(() {
@@ -111,19 +121,28 @@ class _ColophonPageState extends State<ColophonPage> {
   }
 
   Future<void> _savePrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _prefsKey,
-      jsonEncode({
-        'style': _style.index,
-        'dayMode': _dayMode.index,
-        'includeSuiCi': _includeSuiCi,
-        'includeYearChar': _includeYearChar,
-        'includeSolarTerm': _includeSolarTerm,
-        'verb': _selectedVerb,
-        'author': _authorCtrl.text.trim(),
-      }),
-    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _prefsKey,
+        jsonEncode({
+          'style': _style.index,
+          'dayMode': _dayMode.index,
+          'includeSuiCi': _includeSuiCi,
+          'includeYearChar': _includeYearChar,
+          'includeSolarTerm': _includeSolarTerm,
+          'verb': _selectedVerb,
+          'author': _authorCtrl.text.trim(),
+        }),
+      );
+    } catch (_) {
+      // 無痕模式或儲存空間受限時靜默降級
+    }
+  }
+
+  void _scheduleAuthorSave() {
+    _authorSaveTimer?.cancel();
+    _authorSaveTimer = Timer(const Duration(milliseconds: 300), _savePrefs);
   }
 
   void _changeDate(DateTime next) {
@@ -166,6 +185,7 @@ class _ColophonPageState extends State<ColophonPage> {
   Future<void> _copyText(String text, {String? label}) async {
     final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
     messenger.showSnackBar(
       SnackBar(
         content: Text(label ?? '已複製落款：$text'),
@@ -174,19 +194,11 @@ class _ColophonPageState extends State<ColophonPage> {
     );
   }
 
-  Widget _card({required Widget child, EdgeInsetsGeometry? padding}) {
-    final t = context.almanacTheme;
-    return Container(
-      width: double.infinity,
-      padding: padding ?? const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(t.cardRadius),
-        border: Border.all(color: t.border, width: t.borderWidth),
-      ),
-      child: child,
-    );
-  }
+  Widget _card({required Widget child, EdgeInsetsGeometry? padding}) =>
+      AlmanacCard(
+        padding: padding ?? const EdgeInsets.all(14),
+        child: child,
+      );
 
   bool _isToday(DateTime d) {
     final now = DateTime.now();
@@ -291,9 +303,8 @@ class _ColophonPageState extends State<ColophonPage> {
               IconButton(
                 tooltip: '前一天',
                 icon: const Icon(Icons.chevron_left),
-                onPressed: () => _changeDate(
-                  _day.solarDate.subtract(const Duration(days: 1)),
-                ),
+                onPressed: () =>
+                    _changeDate(addCalendarDays(_day.solarDate, -1)),
               ),
               Expanded(
                 child: InkWell(
@@ -341,9 +352,8 @@ class _ColophonPageState extends State<ColophonPage> {
               IconButton(
                 tooltip: '後一天',
                 icon: const Icon(Icons.chevron_right),
-                onPressed: () => _changeDate(
-                  _day.solarDate.add(const Duration(days: 1)),
-                ),
+                onPressed: () =>
+                    _changeDate(addCalendarDays(_day.solarDate, 1)),
               ),
             ],
           ),
@@ -673,7 +683,7 @@ class _ColophonPageState extends State<ColophonPage> {
                 ),
                 onChanged: (_) {
                   setState(() {});
-                  _savePrefs();
+                  _scheduleAuthorSave();
                 },
               ),
             ],

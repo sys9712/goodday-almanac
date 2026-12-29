@@ -1,5 +1,7 @@
 import 'package:lunar/lunar.dart';
 
+import '../utils/date_format.dart';
+
 /// 宗教與民俗節慶 8 大預設分類
 enum FestivalCategory {
   buddhism('buddhism', '佛教節慶', true),
@@ -115,21 +117,29 @@ class VariableFestivalCalc {
     },
   };
 
-  /// 解析單一節慶在指定國曆年份之對應日期（農曆小月 30→29 自動調整）
+  /// 解析單一節慶在指定國曆年份之對應日期（農曆小月 30→29 自動調整）。
+  ///
+  /// 農曆節慶需同時嘗試 `solarYear - 1` 與 `solarYear`，否則農曆 11–12 月
+  /// 落在隔年 1–2 月的節日（如臘八節、尾牙、送神日）會被錯算成下一個西元年。
   static DateTime? resolveForYear(FestivalItem item, int solarYear) {
     if (item.calendar == 'solar' && item.month != null && item.day != null) {
       return DateTime(solarYear, item.month!, item.day!);
     }
     if (item.calendar == 'lunar' && item.month != null && item.day != null) {
-      try {
-        final lm = LunarMonth.fromYm(solarYear, item.month!);
-        final maxDay = lm?.getDayCount() ?? 29;
-        final targetDay = (item.day == 30 && maxDay == 29) ? 29 : item.day!;
-        final s = Lunar.fromYmd(solarYear, item.month!, targetDay).getSolar();
-        return DateTime(s.getYear(), s.getMonth(), s.getDay());
-      } catch (_) {
-        return null;
+      for (final lunarYear in [solarYear - 1, solarYear]) {
+        try {
+          final lm = LunarMonth.fromYm(lunarYear, item.month!);
+          if (lm == null) continue;
+          final maxDay = lm.getDayCount();
+          final targetDay = (item.day == 30 && maxDay == 29) ? 29 : item.day!;
+          final s = Lunar.fromYmd(lunarYear, item.month!, targetDay).getSolar();
+          final dt = DateTime(s.getYear(), s.getMonth(), s.getDay());
+          if (dt.year == solarYear) return dt;
+        } catch (_) {
+          continue;
+        }
       }
+      return null;
     }
     if (item.calendar == 'variable') {
       final easter = computeEaster(solarYear);
@@ -137,15 +147,15 @@ class VariableFestivalCalc {
         case 'christianity_easter':
           return easter;
         case 'christianity_palm_sunday':
-          return easter.subtract(const Duration(days: 7));
+          return addCalendarDays(easter, -7);
         case 'christianity_good_friday':
-          return easter.subtract(const Duration(days: 2));
+          return addCalendarDays(easter, -2);
         case 'christianity_pentecost':
-          return easter.add(const Duration(days: 49));
+          return addCalendarDays(easter, 49);
         case 'catholicism_ash_wednesday':
-          return easter.subtract(const Duration(days: 46));
+          return addCalendarDays(easter, -46);
         case 'catholicism_ascension':
-          return easter.add(const Duration(days: 39));
+          return addCalendarDays(easter, 39);
         case 'christianity_thanksgiving':
           return computeThanksgiving(solarYear);
         default:

@@ -210,14 +210,54 @@ class CustomFestivalStore {
       if (ver is! int || (ver != 1 && ver != 2)) {
         return const ImportPreview(valid: false, error: '不支援的 schemaVersion 版本。');
       }
-      final cats = (map['categories'] as List<dynamic>? ?? [])
-          .map((e) => CustomCategory.fromJson(e as Map<String, dynamic>))
-          .where((c) => c.id.isNotEmpty)
-          .toList();
-      final dates = (map['dates'] as List<dynamic>? ?? [])
-          .map((e) => CustomFestivalEntry.fromJson(e as Map<String, dynamic>))
-          .where((d) => d.id.isNotEmpty && d.title.isNotEmpty)
-          .toList();
+
+      final rawCats = map['categories'];
+      final rawDates = map['dates'];
+      if ((rawCats != null && rawCats is! List) ||
+          (rawDates != null && rawDates is! List)) {
+        return const ImportPreview(valid: false, error: 'categories 或 dates 欄位格式錯誤。');
+      }
+
+      final cats = <CustomCategory>[];
+      for (final e in (rawCats as List<dynamic>? ?? const [])) {
+        if (e is! Map<String, dynamic>) {
+          return const ImportPreview(valid: false, error: '分類項目格式錯誤。');
+        }
+        final c = CustomCategory.fromJson(e);
+        if (c.id.isNotEmpty) cats.add(c);
+      }
+
+      final dates = <CustomFestivalEntry>[];
+      for (final e in (rawDates as List<dynamic>? ?? const [])) {
+        if (e is! Map<String, dynamic>) {
+          return const ImportPreview(valid: false, error: '日期項目格式錯誤。');
+        }
+        final d = CustomFestivalEntry.fromJson(e);
+        if (d.id.isEmpty || d.title.isEmpty) continue;
+        if (d.calendarType != 'solar' && d.calendarType != 'lunar') {
+          return ImportPreview(
+            valid: false,
+            error: '項目「${d.title}」的曆法類型無效（僅支援 solar / lunar）。',
+          );
+        }
+        final maxDay = d.calendarType == 'lunar' ? 30 : 31;
+        if (d.month < 1 || d.month > 12 || d.day < 1 || d.day > maxDay) {
+          return ImportPreview(
+            valid: false,
+            error: '項目「${d.title}」的月日超出合法範圍（${d.month}/${d.day}）。',
+          );
+        }
+        if (d.calendarType == 'solar' && d.year != null) {
+          final realMax = DateTime(d.year!, d.month + 1, 0).day;
+          if (d.day > realMax) {
+            return ImportPreview(
+              valid: false,
+              error: '項目「${d.title}」的國曆日期不存在（${d.year}-${d.month}-${d.day}）。',
+            );
+          }
+        }
+        dates.add(d);
+      }
 
       final existingCatIds = existing.categories.map((e) => e.id).toSet();
       final existingDateIds = existing.dates.map((e) => e.id).toSet();
@@ -250,15 +290,22 @@ class CustomFestivalStore {
     }
 
     final dateMap = {for (final d in existing.dates) d.id: d};
+    final nowStamp = DateTime.now().microsecondsSinceEpoch;
+    var seq = 0;
+
     for (final d in incoming.dates) {
       if (!dateMap.containsKey(d.id)) {
         dateMap[d.id] = d;
       } else if (strategy == ImportMergeStrategy.overwrite) {
         dateMap[d.id] = d;
       } else if (strategy == ImportMergeStrategy.addOnly) {
-        // 保留既有項目並以新 ID 新增避免覆蓋
+        // 使用遞增序號並檢查碰撞，避免在 Web/JS 毫秒時鐘解析度下覆蓋同批匯入項目
+        var candidateId = '${d.id}-$nowStamp-${seq++}';
+        while (dateMap.containsKey(candidateId)) {
+          candidateId = '${d.id}-$nowStamp-${seq++}';
+        }
         final copy = CustomFestivalEntry(
-          id: '${d.id}-${DateTime.now().microsecondsSinceEpoch}',
+          id: candidateId,
           categoryId: d.categoryId,
           title: d.title,
           calendarType: d.calendarType,

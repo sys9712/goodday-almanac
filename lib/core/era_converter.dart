@@ -1,3 +1,6 @@
+import 'package:lunar/lunar.dart';
+
+import '../utils/s2t.dart';
 import 'almanac_engine.dart';
 
 class EraResult {
@@ -20,13 +23,13 @@ class EraConverter {
     final safeYear = year.clamp(AlmanacEngine.minYear, AlmanacEngine.maxYear);
     final roc = safeYear - 1911;
     final rocText = roc >= 1 ? '民國 $roc 年' : '民國前 ${1 - roc} 年';
-    // 取年中（7 月 1 日）避免立春／春節前跨年干支混淆
-    final mid = AlmanacEngine.getDay(DateTime(safeYear, 7, 1));
+    // 取年中（7 月 1 日）避免立春／春節前跨年干支混淆，僅讀取年干支與生肖以節省運算
+    final lunar = Solar.fromYmd(safeYear, 7, 1).getLunar();
     return EraResult(
       solarYear: safeYear,
       rocText: rocText,
-      ganZhiYear: mid.yearGanZhi,
-      zodiac: mid.zodiac,
+      ganZhiYear: '${toTraditionalChinese(lunar.getYearInGanZhi())}年',
+      zodiac: toTraditionalChinese(lunar.getYearShengXiao()),
     );
   }
 
@@ -42,8 +45,11 @@ class EraConverter {
     if (q.isEmpty) return const [];
     final hits = <EraResult>[];
     for (var y = AlmanacEngine.minYear; y <= AlmanacEngine.maxYear; y++) {
-      final res = fromSolarYear(y);
-      if (res.ganZhiYear.startsWith(q)) hits.add(res);
+      final lunar = Solar.fromYmd(y, 7, 1).getLunar();
+      final gz = toTraditionalChinese(lunar.getYearInGanZhi());
+      if (gz.startsWith(q)) {
+        hits.add(fromSolarYear(y));
+      }
     }
     return hits;
   }
