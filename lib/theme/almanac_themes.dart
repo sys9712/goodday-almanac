@@ -575,6 +575,8 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
         onError: Colors.white,
         surface: surface,
         onSurface: textPrimary,
+        outline: border,
+        outlineVariant: border.withValues(alpha: 0.6),
       ),
       scaffoldBackgroundColor: background,
       textTheme: _buildTextTheme(),
@@ -582,6 +584,48 @@ class AlmanacTheme extends ThemeExtension<AlmanacTheme> {
         color: border,
         thickness: borderWidth,
         space: 1,
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: headerTint.withValues(alpha: 0.45),
+        selectedColor: accent,
+        checkmarkColor: Colors.white,
+        side: BorderSide(color: border, width: borderWidth),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        labelStyle: TextStyle(
+          color: textPrimary,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: border, width: borderWidth),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: accent, width: 1.4),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: border, width: borderWidth),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: headingColor,
+          side: BorderSide(color: border, width: borderWidth),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: headerTint,

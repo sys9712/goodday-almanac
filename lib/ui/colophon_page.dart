@@ -10,7 +10,6 @@ import '../core/colophon_generator.dart';
 import '../models/day_almanac.dart';
 import '../theme/almanac_themes.dart';
 import 'widgets/section_header.dart';
-import 'widgets/vertical_colophon_preview.dart';
 
 /// 獨立頁面：書畫落款日期產生器（依 Google Drive「落款」資料表設計）
 class ColophonPage extends StatefulWidget {
@@ -44,8 +43,6 @@ class _ColophonPageState extends State<ColophonPage> {
   bool _includeYearChar = false;
   bool _includeSolarTerm = false;
   String _selectedVerb = '書';
-  bool _verticalPreview = false;
-  int _maxCharsPerColumn = 8;
   final _authorCtrl = TextEditingController();
 
   @override
@@ -102,10 +99,6 @@ class _ColophonPageState extends State<ColophonPage> {
           if (verb != null && _verbs.contains(verb)) {
             _selectedVerb = verb;
           }
-          _verticalPreview =
-              saved['verticalPreview'] as bool? ?? _verticalPreview;
-          final cols = saved['maxCharsPerColumn'] as int?;
-          if (cols != null) _maxCharsPerColumn = cols.clamp(4, 12);
           final author = saved['author'] as String?;
           if (author != null) _authorCtrl.text = author;
         }
@@ -128,8 +121,6 @@ class _ColophonPageState extends State<ColophonPage> {
         'includeYearChar': _includeYearChar,
         'includeSolarTerm': _includeSolarTerm,
         'verb': _selectedVerb,
-        'verticalPreview': _verticalPreview,
-        'maxCharsPerColumn': _maxCharsPerColumn,
         'author': _authorCtrl.text.trim(),
       }),
     );
@@ -190,8 +181,8 @@ class _ColophonPageState extends State<ColophonPage> {
       padding: padding ?? const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: t.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: t.border),
+        borderRadius: BorderRadius.circular(t.cardRadius),
+        border: Border.all(color: t.border, width: t.borderWidth),
       ),
       child: child,
     );
@@ -289,9 +280,6 @@ class _ColophonPageState extends State<ColophonPage> {
         ('月份雅稱', monthEntry.aliases),
     ];
 
-    final sealChar =
-        _authorCtrl.text.trim().isNotEmpty ? _authorCtrl.text.trim() : null;
-
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       children: [
@@ -362,101 +350,68 @@ class _ColophonPageState extends State<ColophonPage> {
         ),
         const SizedBox(height: 12),
 
-        // 2. 即時預覽卡片
+        // 2. 即時預覽卡片（單行自動縮小，不折行）
         _card(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Wrap(
+              if ((_day.solarTerm != null && _day.solarTerm!.isNotEmpty) ||
+                  festivalAliases.isNotEmpty ||
+                  phaseAliases.isNotEmpty) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Wrap(
                     spacing: 6,
+                    runSpacing: 6,
                     children: [
                       if (_day.solarTerm != null && _day.solarTerm!.isNotEmpty)
-                        _Badge(text: '節氣：${_day.solarTerm}', color: t.yiColor),
+                        _Badge(
+                          text: '節氣：${_day.solarTerm}',
+                          color: t.solarTermColor,
+                        ),
                       if (festivalAliases.isNotEmpty)
-                        _Badge(text: festivalAliases.first, color: t.accent),
+                        _Badge(
+                          text: festivalAliases.first,
+                          color: t.festivalColor,
+                        ),
                       if (phaseAliases.isNotEmpty)
                         _Badge(
                           text: '月相：${phaseAliases.first}',
-                          color: t.textSecondary,
+                          color: t.saturdayColor,
                         ),
                     ],
                   ),
-                  SegmentedButton<bool>(
-                    showSelectedIcon: false,
-                    style: SegmentedButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    segments: const [
-                      ButtonSegment(value: false, label: Text('橫排')),
-                      ButtonSegment(value: true, label: Text('直排')),
-                    ],
-                    selected: {_verticalPreview},
-                    onSelectionChanged: (s) {
-                      setState(() => _verticalPreview = s.first);
-                      _savePrefs();
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
+                ),
+                const SizedBox(height: 14),
+              ],
+              Container(
                 width: double.infinity,
-                constraints: const BoxConstraints(minHeight: 112),
+                constraints: const BoxConstraints(minHeight: 96),
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
-                  vertical: 18,
+                  vertical: 20,
                 ),
                 decoration: BoxDecoration(
                   color: t.background,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: t.border),
+                  borderRadius: BorderRadius.circular(t.cardRadius),
+                  border: Border.all(color: t.border, width: t.borderWidth),
                 ),
-                child: _verticalPreview
-                    ? VerticalColophonPreview(
-                        text: result,
-                        maxCharsPerColumn: _maxCharsPerColumn,
-                        sealChar: sealChar,
-                      )
-                    : SelectableText(
-                        result,
-                        style: tt.headlineSmall?.copyWith(
-                          letterSpacing: 3,
-                          fontWeight: FontWeight.w600,
-                          color: t.textPrimary,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    result,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: tt.headlineSmall?.copyWith(
+                      letterSpacing: 3,
+                      fontWeight: FontWeight.w700,
+                      color: t.headingColor,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               ),
-              if (_verticalPreview) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Text(
-                      '直排每欄字數：$_maxCharsPerColumn',
-                      style: tt.bodySmall?.copyWith(color: t.textSecondary),
-                    ),
-                    Expanded(
-                      child: Slider(
-                        value: _maxCharsPerColumn.toDouble(),
-                        min: 4,
-                        max: 12,
-                        divisions: 8,
-                        label: '$_maxCharsPerColumn',
-                        onChanged: (v) {
-                          setState(() => _maxCharsPerColumn = v.round());
-                          _savePrefs();
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ],
               const SizedBox(height: 14),
               Wrap(
                 spacing: 10,
@@ -470,6 +425,10 @@ class _ColophonPageState extends State<ColophonPage> {
                   ),
                   if (variants.length > 1)
                     OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: t.headingColor,
+                        side: BorderSide(color: t.border, width: t.borderWidth),
+                      ),
                       onPressed: () => _copyText(
                         variants.map((v) => '${v.label}：${v.text}').join('\n'),
                         label: '已複製全部 ${variants.length} 種落款組合',

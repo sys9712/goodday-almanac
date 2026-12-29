@@ -1404,7 +1404,7 @@ class _ToolsPageState extends State<ToolsPage> {
                   Expanded(
                     child: SectionHeader(
                       title: '書畫落款產生器（${widget.selectedDay.lunarDateText}）',
-                      subtitle: '直排預覽・三浣・月相・節日・雅稱・署名',
+                      subtitle: '單行預覽・三浣・月相・節日・雅稱・署名',
                       icon: Icons.draw_outlined,
                       color: t.accent,
                     ),
@@ -1421,8 +1421,8 @@ class _ToolsPageState extends State<ToolsPage> {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.open_in_new, size: 16),
-                    label: const Text('開啟頁面'),
+                    icon: const Icon(Icons.tune, size: 16),
+                    label: const Text('自定格式'),
                   ),
                 ],
               ),
@@ -1433,6 +1433,7 @@ class _ToolsPageState extends State<ToolsPage> {
                 children: colophons.map((text) {
                   return ActionChip(
                     backgroundColor: t.headerTint.withValues(alpha: 0.65),
+                    side: BorderSide(color: t.border, width: t.borderWidth),
                     avatar: Icon(Icons.copy_outlined, size: 14, color: t.accent),
                     label: Text(text, style: TextStyle(color: t.textPrimary)),
                     onPressed: () async {
