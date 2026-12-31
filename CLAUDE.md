@@ -37,7 +37,7 @@
    flutter test      # 必須全部通過（目前 28/28）
    ```
 3. **建置與發布**：
-   - 透過 GitHub Actions `.github/workflows/build.yml` 手動勾選建置目標（`build_android`、`build_web_pwa`、`build_web_win`、`build_web_linux`、`build_web_macos`、`build_linux`、`build_windows`、`build_macos`、`build_ios`）。
+   - 透過 GitHub Actions `.github/workflows/build.yml` 手動勾選建置目標（`build_android_arm64`、`build_android_arm32`、`build_android_x64`、`build_web_pwa`、`build_web_win`、`build_web_linux`、`build_web_macos`、`build_linux`、`build_windows`、`build_macos`、`build_ios`）。
    - 修改 `tools/web_launcher/` 後須至少驗證 Windows 交叉編譯（`CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-s -w -H=windowsgui"`）並以 CI 實測三平台。
 4. **小步提交**：通過驗證後立即 `git commit` 並 `git push origin main`。
 5. **圖示規範**：彩色圖示＝App Icon（`assets/icons/app_icon_*.png`）；純單色無雜點圖示＝Tray Icon（`assets/icons/tray_icon_{dark,light}_*.png` 與 `tools/web_launcher/tray_icon.{ico,png}`）。

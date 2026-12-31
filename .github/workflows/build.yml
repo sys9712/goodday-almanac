@@ -3,10 +3,18 @@ name: Build GoodDay Almanac
 on:
   workflow_dispatch:
     inputs:
-      build_android:
-        description: "Android APK (split-per-abi)"
+      build_android_arm64:
+        description: "Android APK (arm64-v8a / 現代手機)"
         type: boolean
         default: true
+      build_android_arm32:
+        description: "Android APK (armeabi-v7a / 舊款 32 位元手機)"
+        type: boolean
+        default: false
+      build_android_x64:
+        description: "Android APK (x86_64 / 模擬器、Chromebook)"
+        type: boolean
+        default: false
       build_web_pwa:
         description: "Web 純靜態資料夾 (PWA)"
         type: boolean
@@ -58,7 +66,7 @@ jobs:
   android:
     name: Build Android APK
     needs: verify
-    if: ${{ inputs.build_android }}
+    if: ${{ inputs.build_android_arm64 || inputs.build_android_arm32 || inputs.build_android_x64 }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -72,11 +80,50 @@ jobs:
           flutter-version: "3.50.0"
           cache: true
       - run: flutter pub get
-      - run: flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols
+      - name: Build selected Android ABIs
+        env:
+          BUILD_ARM64: ${{ inputs.build_android_arm64 }}
+          BUILD_ARM32: ${{ inputs.build_android_arm32 }}
+          BUILD_X64: ${{ inputs.build_android_x64 }}
+        run: |
+          set -euo pipefail
+          TARGETS=()
+          if [ "$BUILD_ARM64" = "true" ]; then TARGETS+=("android-arm64"); fi
+          if [ "$BUILD_ARM32" = "true" ]; then TARGETS+=("android-arm"); fi
+          if [ "$BUILD_X64" = "true" ]; then TARGETS+=("android-x64"); fi
+          TARGET_CSV=$(IFS=,; echo "${TARGETS[*]}")
+          echo "建置 Android 目標架構：$TARGET_CSV"
+          flutter build apk --release --split-per-abi --target-platform "$TARGET_CSV" --obfuscate --split-debug-info=build/symbols
+
+          OUT="build/app/outputs/goodday-apk"
+          mkdir -p "$OUT"
+          if [ "$BUILD_ARM64" = "true" ]; then
+            cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "$OUT/goodday-android-arm64-v8a.apk"
+          fi
+          if [ "$BUILD_ARM32" = "true" ]; then
+            cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "$OUT/goodday-android-armeabi-v7a.apk"
+          fi
+          if [ "$BUILD_X64" = "true" ]; then
+            cp build/app/outputs/flutter-apk/app-x86_64-release.apk "$OUT/goodday-android-x86_64.apk"
+          fi
+          ls -lh "$OUT"
       - uses: actions/upload-artifact@v4
+        if: ${{ inputs.build_android_arm64 }}
         with:
-          name: goodday-android-apk
-          path: build/app/outputs/flutter-apk/*.apk
+          name: goodday-android-arm64-v8a
+          path: build/app/outputs/goodday-apk/goodday-android-arm64-v8a.apk
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.build_android_arm32 }}
+        with:
+          name: goodday-android-armeabi-v7a
+          path: build/app/outputs/goodday-apk/goodday-android-armeabi-v7a.apk
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.build_android_x64 }}
+        with:
+          name: goodday-android-x86_64
+          path: build/app/outputs/goodday-apk/goodday-android-x86_64.apk
           retention-days: 14
 
   web_build:
